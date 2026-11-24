@@ -24,7 +24,7 @@
 
 ```bash
 # A. 客户端二进制变了：在 builder 上从源码编 Xdisplay.exe，放进 inputs，打印 SHA/bytes
-(cd ~/Documents/tricolor_work/xdisplay && git archive --format=tar.gz --prefix=xdisplay/ -o /tmp/client-<commit8>.tar.gz <commit>)
+ops/host/pack-client.sh ~/Documents/tricolor_work/xdisplay <commit> /tmp/client-<commit8>.tar.gz   # 去掉 docs/_bmad-output 等（有 Windows 建不了的文件名）
 ops/one-click.sh client <commit8> /tmp/client-<commit8>.tar.gz          # ≈ 50–70 min；结束打印 INPUTS_CLIENT bytes=… sha256=…
 ops/host/pin-client.py --sha <sha> --bytes <bytes> --git-tip <commit8> --branch <分支> --note '<为什么换>'
 git commit -am 'pins: client …'
