@@ -18,6 +18,11 @@ ap.add_argument('--packaging-commit', required=True, help='windows-packaging com
 ap.add_argument('--share', default='/tmp/xdisplay29-rdp-results/xdai', help='RDP drive dir seen by .29 as \\\\tsclient\\results\\xdai')
 ap.add_argument('--host-dir', default='/tmp/xdai-s63f', help='where make-evidence-<run>.py is written on the host')
 ap.add_argument('--force', action='store_true')
+ap.add_argument('--baseline-exe', default=r'C:\Temp\XdisplayAI_20261108_full\XDisplayAI-0.1.3-dev.exe', help='installed-first package on .29 for scenario 2')
+ap.add_argument('--baseline-sha', default='490A20E08EC69F467F949FD4E2BC613594E05AA075D5AE7D16C2DC6C1B7ACDDD')
+ap.add_argument('--baseline-version', default='0.1.3', help='DisplayVersion the baseline registers')
+ap.add_argument('--baseline-tag', default='v013', help='short id used in log/purpose strings, e.g. s63f-r12')
+ap.add_argument('--baseline-desc', default='0.1.3 (delivered 2026-11-08 package)', help='human description for the evidence note')
 a = ap.parse_args()
 if not re.fullmatch(r'r\d+', a.run): sys.exit('run id must look like r12')
 if not re.fullmatch(r'[0-9a-fA-F]{64}', a.bundle_sha): sys.exit('bundle sha must be 64 hex chars')
@@ -28,7 +33,9 @@ subs = {'__BACKEND_SHA__': pins['backend']['requiredRevisionFull'], '__BACKEND_T
         '__CONVERTER_SHA__': pins['converter']['sha256'], '__PAGE_HTML__': pins['browserSolverPageHtmlPromptVersion'],
         '__STYLESHEET__': pins['browserSolverEngineeringStylesheetContractVersion'], '__PROMPT_TABLE__': pins['promptPins'],
         '__RUN__': a.run, '__RUNU__': a.run.upper(), '__BUNDLE_SHA__': a.bundle_sha.lower(),
-        '__HTTP_PORT__': str(a.http_port), '__PACKAGING_COMMIT__': a.packaging_commit}
+        '__HTTP_PORT__': str(a.http_port), '__PACKAGING_COMMIT__': a.packaging_commit,
+        '__OLD_EXE__': a.baseline_exe, '__OLD_SHA__': a.baseline_sha.upper(), '__OLD_VER__': a.baseline_version,
+        '__OLD_TAG__': a.baseline_tag, '__OLD_DESC__': a.baseline_desc}
 def render(text):
     for k, v in subs.items(): text = text.replace(k, v)
     left = re.findall(r'__[A-Z_]+__', text)

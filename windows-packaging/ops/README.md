@@ -18,6 +18,28 @@
 
 **顺利时约 1.5–2 小时**。时间几乎都花在构建与两场景的安装上；人工动作只有改钉、起脚本、看结果。
 
+## 0a. 一键打包（2026-11-25 起的日常入口）
+
+§4–§8 的全部步骤已收进 `ops/one-click.sh`（在本机 Mac 上跑，阶段标记在 `~/.xdai-oneclick/<run>/`，中断后重跑同一条命令从断点继续）：
+
+```bash
+# A. 客户端二进制变了：在 builder 上从源码编 Xdisplay.exe，放进 inputs，打印 SHA/bytes
+(cd ~/Documents/tricolor_work/xdisplay && git archive --format=tar.gz --prefix=xdisplay/ -o /tmp/client-<commit8>.tar.gz <commit>)
+ops/one-click.sh client <commit8> /tmp/client-<commit8>.tar.gz          # ≈ 50–70 min；结束打印 INPUTS_CLIENT bytes=… sha256=…
+ops/host/pin-client.py --sha <sha> --bytes <bytes> --git-tip <commit8> --branch <分支> --note '<为什么换>'
+git commit -am 'pins: client …'
+# B. 打包 + .29 两场景 + 二次启动 + Word 走查 + 放行 + 交付（≈ 2 h，全程无人值守）
+ops/one-click.sh package r16 --prev r15 --baseline r15 --reason 'client save fix'
+#   --prev     上一个 run（builder 树当前等于它的 sourceCommit；dist 增量上传的种子）
+#   --baseline 场景二先装哪个包再升级：013（客户的 0.1.3）或 .29 上已暂存的 0.1.4 包 id（s63f = 2026-11-11 交付的 r12；或任一以前的 run）。
+#              交付前必须用"上一次真正交付给客户的包"做一次 --baseline，再用 013 做一次（两次都要过）。
+#   --no-word  跳过 Word GUI 走查；--deliver-only 只做证据→放行→交付
+```
+
+产物：`~/Downloads/XDisplayAI-0.1.4-dev-s63f-<run>/`（交付目录，本机已 verify-dist）与 `…-<run>-word/`（Word 走查截图 + `save-gate.txt`）。
+
+Word 走查（`ops/host/word-walk.sh`）自动做的：新建 800×480 工程（项 1/2/4/5/6）、系统图库（项 8）、Lua 编辑器（项 12）、帮助 PDF（项 13）、关于二维码（项 14）、AI 工作区与配置/总览提示（项 15/16）、Ctrl+S 保存门（工程 json 必须落盘，r15 客户端就是在这里失败的）、最小化（项 2）。项 3/7/9/10/11（XD 图标、工程属性分辨率、字体库、指令工具、转换工具）仍按 `acceptance/2026-11-10-dot29/README.md` 人工看截图。坐标按 1600×900 RDP 量的，客户端布局变了要重量。
+
 ## 1. 环境拓扑（都已就位，不用重搭）
 
 - 控制端：本机 Mac（仓库在 `~/Documents/tricolor_work/xdisplay_ai/windows-packaging`，无 pwsh，PowerShell 只能在 builder 上解析/运行）。
@@ -171,6 +193,7 @@ python3 -I ops/host/verify-dist.py ~/Downloads/XDisplayAI-0.1.4-dev-s63f-r12
 ```
 ops/
   README.md                 本文
+  one-click.sh              一键入口：client（编客户端入 inputs）/ package（overlay→构建→回传→.29 两场景+二次启动+Word 走查→证据→放行→交付）
   builder/                  在 builder 上用 -File 运行（ASCII，无中文）
     Invoke-NativeBuild.ps1  一次构建：守卫 + 等单测 + TEMP + 启动 build-offline-package.ps1 + <run>-state.json
     Sync-SourceOverlay.ps1  从宿主机 HTTP 拉改动文件（manifest.json 校验 SHA）+ 跑单测 → <run>-unit-tests.log
@@ -178,9 +201,14 @@ ops/
     Invoke-DeltaUpload.ps1  dist 增量上传到 recv.py（进度 upload-<run>-progress.txt）
     Invoke-VerifyPass.ps1   用 .29 证据跑 -VerifyExistingOutputsOnly 放行
     Upload-DistMeta.ps1     放行后回传刷新的小文件
+    Build-Client.ps1.tmpl   one-click client 用：下载源码 tar → build-xdisplay-from-source.ps1 → T:\work\client<tag>-compiled
   host/                     宿主机 172.19.103.18 上用
     qga.py recv.py verify-dist.py render-run.py stage-overlay.sh run29.sh launch-elev.sh restart-rdp29.sh reboot-chain.sh
+    run29p.sh               run29.sh 的剪贴板粘贴版（.29 的中文输入法会吃掉 xdotool type 的字母；one-click 只用这个）
+    x29.sh                  .29 的点击/截图驱动（click/dclick/move/key/type/shot）
+    word-walk.sh            Word 16 项 GUI 走查 + 保存门；Word-Walk-Launch-29.ps1 在 .29 侧起监视器并拉客户端
+    pin-client.py           换客户端 Xdisplay.exe 时一次改齐四处钉（SHA/bytes/gitTip/note）
   dot29/
     templates/*.tmpl        Stage/Upgrade/Fresh/PostResume/Steady 场景脚本 + make-evidence.py 的模板（__RUN__/__BUNDLE_SHA__/__HTTP_PORT__/__PACKAGING_COMMIT__）
-    Wipe-29.ps1 Reboot-29.ps1 Launch-Client-29.ps1 Probe-Resume-29.ps1   与 run 无关的 .29 脚本
+    Wipe-29.ps1 Reboot-29.ps1 Launch-Client-29.ps1 Probe-Resume-29.ps1 Word-Walk-Launch-29.ps1   与 run 无关的 .29 脚本
 ```

@@ -36,7 +36,7 @@ ev = {
      "configSentinel": g(src,'sentinelsPreserved'),
      "projects": g(src,'projectsPreserved'),
      "dbVolumes": g(src,'pgVolumeSame') and (g(src,'migrationHistoryIntact') if rebooted else (g(src,'local_appContainerImageIsS63f') and g(src,'local_bothHealth200'))),
-     "note": ("0.1.3 (delivered 2026-11-08 package) → 0.1.4 __RUN__ on .29; " + ("MSI exit 0 with reboot pending; after reboot+logon the resume task completed the upgrade." if rebooted else "MSI exit 0, no reboot requested (pending-reboot check narrowed in 58f4c5cf), backend refreshed in place; .env seeded into the s63f prompt contract; sentinel config lines, projects and the postgres volume preserved.")),
+     "note": ("__OLD_DESC__ → 0.1.4 __RUN__ on .29; " + ("MSI exit 0 with reboot pending; after reboot+logon the resume task completed the upgrade." if rebooted else "MSI exit 0, no reboot requested (pending-reboot check narrowed in 58f4c5cf), backend refreshed in place; .env seeded into the s63f prompt contract; sentinel config lines, projects and the postgres volume preserved.")),
      "evidence": "upgrade-__RUN__-state.json, upgrade-__RUN__-bootstrap.log" + (", postresume-__RUN__-state.json" if rebooted else "")}
 }
 out = share / 'windows-pass-dot29.json'

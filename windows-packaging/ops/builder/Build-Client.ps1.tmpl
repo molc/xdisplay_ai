@@ -1,0 +1,29 @@
+$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
+$log='T:\logs\client__TAG__-build-status.txt'
+function L($s){Add-Content $log ((Get-Date -Format o)+' '+$s)}
+try {
+Set-Content $log 'START'
+$env:TEMP='T:\work\ops-temp-client__TAG__'; $env:TMP=$env:TEMP; New-Item $env:TEMP -ItemType Directory -Force | Out-Null
+$src='T:\work\xdisplay-__TAG__'; $tar='T:\work\client__TAG__-source.tar.gz'
+$env:PATH='C:\Qt\Tools\mingw810_64\bin;C:\Qt\5.15.2\mingw81_64\bin;'+$env:PATH
+if(((Get-PSDrive T).Free/1GB) -lt 10){ Get-ChildItem 'T:\work' -Directory | Where-Object { $_.Name -like 'client*-build' -or $_.Name -like 'ops-temp-client*' } | ForEach-Object { Remove-Item $_.FullName -Recurse -Force; L "REMOVED $($_.FullName)" } }
+L 'DOWNLOAD'
+& curl.exe --noproxy '*' -fL --retry 2 --connect-timeout 15 --max-time 600 -o $tar 'http://172.19.103.18:18049/client__TAG__/source.tar.gz'
+if($LASTEXITCODE -ne 0){throw 'download failed'}
+if((Get-FileHash $tar -Algorithm SHA256).Hash -ne '__SHA__'){throw 'archive hash mismatch'}
+if(Test-Path $src){Remove-Item $src -Recurse -Force}
+New-Item $src -ItemType Directory|Out-Null
+& tar.exe -xf $tar -C $src --strip-components 1
+if($LASTEXITCODE -ne 0){throw 'extract failed'}
+Set-Content "$src\SOURCE_REVISION.txt" '__TAG__' -Encoding ASCII
+$now=Get-Date; Get-ChildItem $src -Recurse -File | Where-Object {$_.LastWriteTime -gt $now} | ForEach-Object {$_.LastWriteTime=$now}
+L 'COMPILE'
+$sw=[Diagnostics.Stopwatch]::StartNew()
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'T:\source-e2e27dd8\windows-packaging\ci\build-xdisplay-from-source.ps1' -XdisplayRepoPath $src -OutputDir 'T:\work\client__TAG__-compiled' -BuildDirectory 'T:\work\client__TAG__-build' *> 'T:\logs\client__TAG__-build.out'
+if($LASTEXITCODE -ne 0){throw "client build failed $LASTEXITCODE"}
+L ("CLIENT_COMPILED in {0}s" -f [int]$sw.Elapsed.TotalSeconds)
+$exe='T:\work\client__TAG__-compiled\Xdisplay.exe'
+L ("EXE bytes={0} sha256={1}" -f (Get-Item $exe).Length, (Get-FileHash $exe).Hash)
+Remove-Item 'T:\work\client__TAG__-build' -Recurse -Force -ErrorAction SilentlyContinue
+L 'DONE'
+}catch{L ('FAIL '+$_);exit 1}

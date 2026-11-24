@@ -8,9 +8,9 @@ $logs='C:\Users\Public\XDisplayAI-s63f-upgrade-__RUN__'
 [void][IO.Directory]::CreateDirectory($share); [void][IO.Directory]::CreateDirectory($logs)
 $r5='C:\Users\Public\XDisplayAI-014-candidate\pkg-__RUN__\XDisplayAI-0.1.4-dev.exe'
 $r5Sha='__BUNDLE_SHA__'
-$old='C:\Temp\XdisplayAI_20261108_full\XDisplayAI-0.1.3-dev.exe'
-$oldSha='490A20E08EC69F467F949FD4E2BC613594E05AA075D5AE7D16C2DC6C1B7ACDDD'
-$r=[ordered]@{purpose='DOT29_SCENARIO2_UPGRADE_013_TO_014___RUNU__';machine=$env:COMPUTERNAME;started=(Get-Date).ToString('o');outcome='NOT_RUN';logs=$logs;steps=@();errors=@();gates=[ordered]@{}}
+$old='__OLD_EXE__'
+$oldSha='__OLD_SHA__'
+$r=[ordered]@{purpose='DOT29_SCENARIO2_UPGRADE___OLD_TAG___TO_014___RUNU__';machine=$env:COMPUTERNAME;started=(Get-Date).ToString('o');outcome='NOT_RUN';logs=$logs;steps=@();errors=@();gates=[ordered]@{}}
 function Save([string]$o){$r.outcome=$o;$r.updated=(Get-Date).ToString('o');$j=$r|ConvertTo-Json -Depth 12;$j|Set-Content -Encoding UTF8 (Join-Path $logs 'state.json');$j|Set-Content -Encoding UTF8 (Join-Path $share 'upgrade-__RUN__-state.json')}
 function Regs{@(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue|Where-Object DisplayName -eq 'XDisplay AI Offline Installer'|Select-Object DisplayName,DisplayVersion,PSChildName,BundleCachePath)}
 function EnvMaps{$result=@{};foreach($f in @('C:\ProgramData\XDisplayAI\config\runtime.env','C:\ProgramData\XDisplayAI\workspace\backend\.env')){if(Test-Path $f){$map=@{};foreach($l in [IO.File]::ReadAllLines($f)){if($l -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$'){$v=$matches[2].Trim();if($v.Length -ge 2 -and (($v.StartsWith('"') -and $v.EndsWith('"')) -or ($v.StartsWith("'") -and $v.EndsWith("'")))){$v=$v.Substring(1,$v.Length-2)};$map[$matches[1]]=$v}};$result[$f]=$map}};return $result}
@@ -106,9 +106,9 @@ try{
    Remove-Item -LiteralPath 'C:\ProgramData\XDisplayAI\config\workspace-sync.json' -Force -ErrorAction SilentlyContinue
    $r.harnessResetIncompatibleWorkspace=$revNow
  }
- $ix=NativeBurn $old 'install' 'v013'
+ $ix=NativeBurn $old 'install' '__OLD_TAG__'
  if($ix -ne 0){throw ('0.1.3 install exit '+$ix)}
- $regs013=Regs; if(@($regs013|Where-Object DisplayVersion -ne '0.1.3').Count -or @($regs013).Count -lt 2){throw 'Baseline is not a clean 0.1.3 registration'}
+ $regs013=Regs; if(@($regs013|Where-Object DisplayVersion -ne '__OLD_VER__').Count -or @($regs013).Count -lt 2){throw 'Baseline is not a clean __OLD_VER__ registration'}
  $r.healthAfter013=WaitHealth 300
  Start-Sleep 8; CloseClient
  AddSentinel 'C:\ProgramData\XDisplayAI\config\runtime.env' 'XDAI_UPGRADE_SENTINEL_RUNTIME'
