@@ -5,9 +5,8 @@
 set -euo pipefail
 REPO="$1"; COMMIT="$2"; OUT="$3"
 cd "$REPO"
-# top-level entries minus the excluded dirs (a flat file list would overflow one git archive call)
-PATHS=$(git ls-tree --name-only "$COMMIT" | grep -v -E '^(_bmad-output|\.devin|\.cursor|\.worktrees|docs|uat)$')
-# shellcheck disable=SC2086
-git archive --format=tar.gz --prefix=xdisplay/ -o "$OUT" "$COMMIT" -- $PATHS
+# only what build-xdisplay-from-source.ps1 reads: src (Xdisplay_V2.pro, caesium.dll, UpdateUnpack.exe), data (runtime templates),
+# res (fonts/pinyin), bin, images, root logos. simulator/tests/docs carry Chinese and "c-200-*.md" names that Windows tar rejects.
+git archive --format=tar.gz --prefix=xdisplay/ -o "$OUT" "$COMMIT" -- src data res bin images logo.png logo_about.png qrcode_about.jpg
 if tar tzf "$OUT" | grep -q -E '[:*?"<>|]'; then echo "archive still has Windows-illegal names"; exit 1; fi
 echo "$OUT $(shasum -a 256 "$OUT" | cut -c1-64) $(tar tzf "$OUT" | wc -l | tr -d ' ') entries"
