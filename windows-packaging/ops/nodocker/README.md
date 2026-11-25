@@ -15,7 +15,7 @@
 | `uvicorn app.main:app`（`store_backend=memory`，无 Redis） | `/healthz` 200；`/api/v1/assistant/health` 200，返回与容器版一致（strict vision 因无密钥 unavailable，符合 keyless 包预期） |
 | embedding-http | 原样跑 `scripts/embedding_http_service.py`（它只是 sha256 伪向量，不跑模型） |
 
-磁盘占用：Python+依赖约 0.6 GB、PostgreSQL 约 0.3 GB、源码+模型约 0.1 GB，合计不到 1 GB（现在的镜像 2.5 GB + Docker 0.9 GB）。
+磁盘占用（实测）：Python+依赖 551 MB、PostgreSQL zip 全量 797 MB（含 pgAdmin/StackBuilder/doc/include，正式包只带 bin+lib+share 约 150 MB）、源码 59 MB、OCR 模型 26 MB；正式包后端部分约 0.8 GB（现在是镜像 2.5 GB + Docker Desktop/WSL 0.9 GB）。
 
 ## 后端源码里真正需要 Windows 分支的地方（交后端线，不在打包层改）
 
