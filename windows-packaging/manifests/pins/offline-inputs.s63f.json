@@ -192,5 +192,21 @@
       "sha256": "1E7BE24D93E435854DB82113E45D9F68DD12540C82E975AB382C7D3ABBB54CF7"
     }
   ],
-  "historicalPrereqPinsFile": "offline-inputs.0.1.4.json"
+  "historicalPrereqPinsFile": "offline-inputs.0.1.4.json",
+  "nativeRuntime": {
+    "schema": "xdisplayai.native-runtime/1",
+    "treeSha256": "3b568a3220d1c3910d12eee19c4b3e1f90c56a1accd7291b4bdcd6cc1ca4e078",
+    "fileCount": 10007,
+    "totalBytes": 844130849,
+    "kitManifestSha256": "c53384c127f95d3ee85e47638da5ad74742e96bca4ff3398b1855261aeab0b39",
+    "builtBy": "ops/nodocker/Prepare-NativeRuntime.ps1 on win11-wsl2-builder 2026-11-25",
+    "components": {
+      "python": "3.11.9 embeddable amd64",
+      "postgresql": "15.13-1 (EDB binaries, bin/lib/share)",
+      "pgvector": "0.8.6 pg15",
+      "chromiumHeadlessShell": "1194 (141.0.7390.37)",
+      "winldd": "1007",
+      "winsw": "2.14.0"
+    }
+  }
 }
