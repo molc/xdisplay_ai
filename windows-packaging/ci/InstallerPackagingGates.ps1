@@ -85,16 +85,17 @@ function Export-InputPins {
         [Parameter(Mandatory = $true)]
         [string]$InputsRoot,
         [Parameter(Mandatory = $true)]
-        [string]$OutputPath
+        [string]$OutputPath,
+        [ValidateSet('docker', 'native')][string]$RuntimeMode = 'docker'
     )
 
-    $missing = @(Get-MissingOfflineInputRelativePaths -InputsRoot $InputsRoot)
+    $missing = @(Get-MissingOfflineInputRelativePaths -InputsRoot $InputsRoot -RuntimeMode $RuntimeMode)
     if ($missing.Count -gt 0) {
         throw "离线输入不完整，缺少确切文件：$($missing -join ', ')"
     }
 
     $pins = @()
-    foreach ($relativePath in @(Get-RequiredOfflineInputRelativePaths)) {
+    foreach ($relativePath in @(Get-RequiredOfflineInputRelativePaths -RuntimeMode $RuntimeMode)) {
         $absolutePath = Join-InstallRelativePath -Root $InputsRoot -RelativePath $relativePath
         $item = Get-Item -LiteralPath $absolutePath
         $pins += [pscustomobject]@{

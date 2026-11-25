@@ -17,7 +17,8 @@
     "backendComposeBase": "inputs/backend/compose/upstream/docker-compose.yml",
     "backendMigrationDir": "inputs/backend/migrations",
     "backendImagesDir": "inputs/backend/images",
-    "prerequisitesRoot": "inputs/prerequisites"
+    "prerequisitesRoot": "inputs/prerequisites",
+    "nativeRuntimeDir": "inputs/runtime/native"
   },
   "prerequisites": {
     "dockerDesktop": {
@@ -37,6 +38,7 @@
     }
   },
   "runtime": {
+    "mode": "native",
     "projectName": "xdisplayai",
     "localhostBaseUrl": "http://127.0.0.1:18001",
     "dataRoot": "C:\\ProgramData\\XDisplayAI",

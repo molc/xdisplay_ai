@@ -23,6 +23,7 @@
         Value="Installed"
         Result="value"
         Bitness="always64" />
+    <?if $(var.RuntimeMode) = "docker" ?>
     <util:RegistrySearch
         Id="DockerDesktopInstalledSearch"
         Variable="DockerDesktopInstalled"
@@ -40,6 +41,7 @@
         After="DockerDesktopInstallDirSearch"
         Path="[DockerDesktopInstallDir]\Docker Desktop.exe"
         Result="exists" />
+    <?endif?>
     <Chain>
       <ExePackage
           Id="VcRedist"
@@ -59,6 +61,7 @@
         <ExitCode Value="-2147023255" Behavior="forceReboot" />
         <ExitCode Behavior="error" />
       </ExePackage>
+      <?if $(var.RuntimeMode) = "docker" ?>
       <MsiPackage
           Id="WslKernelUpdate"
           SourceFile="$(var.WslKernelInstallerPath)"
@@ -80,6 +83,7 @@
         <ExitCode Value="-2147023255" Behavior="forceReboot" />
         <ExitCode Behavior="error" />
       </ExePackage>
+      <?endif?>
       <MsiPackage
           Id="XDisplayAIPayload"
           SourceFile="$(var.AppMsiPath)"

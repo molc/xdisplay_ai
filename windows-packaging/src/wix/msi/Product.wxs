@@ -31,7 +31,36 @@
         Execute="immediate"
         Return="check"
         Impersonate="yes" />
+    <!-- Native runtime: its services run binaries from INSTALLROOTDIR\runtime. Stop them before file costing so an upgrade
+         never hits files-in-use (and a reboot); on a real uninstall (not the old product of a major upgrade) also delete
+         them while the scripts still exist. Both are no-ops when the services are absent (Docker runtime). -->
+    <CustomAction
+        Id="SetStopNativeServicesCmd"
+        Property="WixQuietExecCmdLine"
+        Value="&quot;[%SystemRoot]\System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -Command &quot;Get-Service -Name 'XDisplayAI-Backend','XDisplayAI-Embedding','XDisplayAI-PostgreSQL' -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue&quot;" />
+    <CustomAction
+        Id="StopNativeServices"
+        BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+        DllEntry="WixQuietExec"
+        Execute="immediate"
+        Return="ignore"
+        Impersonate="yes" />
+    <CustomAction
+        Id="SetRemoveNativeServicesCmd"
+        Property="WixQuietExecCmdLine"
+        Value="&quot;[%SystemRoot]\System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;[INSTALLROOTDIR]scripts\uninstall\Remove-XDisplayAI.ps1&quot; -UninstallServices" />
+    <CustomAction
+        Id="RemoveNativeServicesOnUninstall"
+        BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+        DllEntry="WixQuietExec"
+        Execute="immediate"
+        Return="ignore"
+        Impersonate="yes" />
     <InstallExecuteSequence>
+      <Custom Action="SetStopNativeServicesCmd" Before="StopNativeServices" />
+      <Custom Action="StopNativeServices" Before="InstallValidate" />
+      <Custom Action="SetRemoveNativeServicesCmd" After="StopNativeServices" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="RemoveNativeServicesOnUninstall" After="SetRemoveNativeServicesCmd" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="RunBootstrapAfterInstall" After="InstallFinalize" Condition="NOT REMOVE=&quot;ALL&quot;" />
     </InstallExecuteSequence>
     <Feature Id="MainFeature" Title="$(var.ProductName)" Level="1">

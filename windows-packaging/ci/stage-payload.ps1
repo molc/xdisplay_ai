@@ -66,26 +66,50 @@ $payloadRoot = $stagingLayout.Payload
 
 Copy-ClientReleaseTree -Source $inputLayout.ClientReleaseDir -Destination (Join-Path $payloadRoot 'seed/client')
 Copy-Tree -Source $inputLayout.BackendSourceDir -Destination (Join-Path $payloadRoot 'seed/backend')
-Copy-Tree -Source $inputLayout.BackendImagesDir -Destination (Join-Path $payloadRoot 'docker/images')
-Copy-Tree -Source $inputLayout.BackendMigrationDir -Destination (Join-Path $payloadRoot 'docker/migrations')
+$runtimeMode = Get-PackageRuntimeMode
+Write-Step "运行时形态：$runtimeMode"
 Copy-Tree -Source (Join-FromRoot 'src/scripts') -Destination (Join-Path $payloadRoot 'scripts')
-
-Ensure-Directory -Path (Join-Path $payloadRoot 'docker/compose')
-Ensure-Directory -Path (Join-Path $payloadRoot 'docker/env')
 Ensure-Directory -Path (Join-Path $payloadRoot 'launchers')
 Ensure-Directory -Path (Join-Path $payloadRoot 'metadata')
-
-Copy-Item -Path $inputLayout.BackendComposeBase -Destination (Join-Path $payloadRoot 'docker/compose/docker-compose.yml') -Force
 Copy-Item -Path (Join-FromRoot 'manifests/bundle.json') -Destination (Join-Path $payloadRoot 'metadata/bundle.json') -Force
 Copy-Item -Path (Join-FromRoot "manifests/channels/$Channel.json") -Destination (Join-Path $payloadRoot "metadata/$Channel.json") -Force
 
-Render-Template `
-    -TemplatePath (Join-FromRoot 'src/templates/compose/compose.windows.yml.tmpl') `
-    -DestinationPath (Join-Path $payloadRoot 'docker/compose/compose.windows.yml')
+if ($runtimeMode -eq 'native') {
+    # runtime\{python,pgsql,browsers,winsw,ocr-models,native-runtime.json} + runtime\migrations + runtime\env
+    Copy-Tree -Source $inputLayout.NativeRuntimeDir -Destination (Join-Path $payloadRoot 'runtime')
+    Copy-Tree -Source $inputLayout.BackendMigrationDir -Destination (Join-Path $payloadRoot 'runtime/migrations')
+    Get-ChildItem -LiteralPath (Join-Path $payloadRoot 'runtime/migrations') -Filter '._*' -File -Force -ErrorAction SilentlyContinue | Remove-Item -Force
+    Ensure-Directory -Path (Join-Path $payloadRoot 'runtime/env')
+    $runtimeDefaultsPath = Join-Path $payloadRoot 'runtime/env/runtime.defaults.env'
+    $nativeManifest = Read-JsonFile -Path (Join-Path $inputLayout.NativeRuntimeDir 'native-runtime.json')
+    $backendRevision = ''
+    $revisionFile = Join-Path $inputLayout.BackendSourceDir 'SOURCE_REVISION.txt'
+    if (Test-Path -LiteralPath $revisionFile) { $backendRevision = ([string](Get-Content -LiteralPath $revisionFile -TotalCount 1)).Trim() }
+    $identity = [ordered]@{
+        packageId = [guid]::NewGuid().ToString()
+        packageVersion = [string]$bundleManifest.bundle.version
+        runtimeMode = 'native'
+        runtimeTreeSha256 = [string]$nativeManifest.treeSha256
+        backendRevision = $backendRevision
+        stagedAtUtc = [DateTime]::UtcNow.ToString('o')
+    }
+    [System.IO.File]::WriteAllText((Join-Path $payloadRoot 'metadata/package-identity.json'), ($identity | ConvertTo-Json -Depth 3), (New-Object System.Text.UTF8Encoding($false)))
+}
+else {
+    Copy-Tree -Source $inputLayout.BackendImagesDir -Destination (Join-Path $payloadRoot 'docker/images')
+    Copy-Tree -Source $inputLayout.BackendMigrationDir -Destination (Join-Path $payloadRoot 'docker/migrations')
+    Ensure-Directory -Path (Join-Path $payloadRoot 'docker/compose')
+    Ensure-Directory -Path (Join-Path $payloadRoot 'docker/env')
+    Copy-Item -Path $inputLayout.BackendComposeBase -Destination (Join-Path $payloadRoot 'docker/compose/docker-compose.yml') -Force
+    Render-Template `
+        -TemplatePath (Join-FromRoot 'src/templates/compose/compose.windows.yml.tmpl') `
+        -DestinationPath (Join-Path $payloadRoot 'docker/compose/compose.windows.yml')
+    $runtimeDefaultsPath = Join-Path $payloadRoot 'docker/env/runtime.defaults.env'
+}
 
 Render-Template `
     -TemplatePath (Join-FromRoot 'src/templates/env/runtime.env.tmpl') `
-    -DestinationPath (Join-Path $payloadRoot 'docker/env/runtime.defaults.env') `
+    -DestinationPath $runtimeDefaultsPath `
     -Tokens @{
         APP_HOST_PORT = $portsManifest.ports.app
         POSTGRES_HOST_PORT = $portsManifest.ports.postgres

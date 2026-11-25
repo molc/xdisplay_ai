@@ -65,5 +65,11 @@ if ($LASTEXITCODE -ne 0) {
     throw "Test-PublishedPortFallback.ps1 failed (exit $LASTEXITCODE)"
 }
 
+Write-Host 'RUN Test-NativeRuntime.ps1'
+& (Join-Path $PSScriptRoot 'Test-NativeRuntime.ps1') -PackagingRoot $PackagingRoot
+if ($LASTEXITCODE -ne 0) {
+    throw "Test-NativeRuntime.ps1 failed (exit $LASTEXITCODE)"
+}
+
 Write-Host 'PASS: source/unit tests (not Windows acceptance)'
 exit 0

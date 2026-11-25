@@ -438,7 +438,8 @@ try {
             Write-BuildStep 'Using existing backend images/source inputs; no source clone and no image rebuild.'
             Assert-ExistingBackendInputs `
                 -InputsRoot (Join-Path $packagingRoot 'inputs') `
-                -PinManifestPath $ExpectedInputPinsPath
+                -PinManifestPath $ExpectedInputPinsPath `
+                -RuntimeMode (Get-PackageRuntimeMode)
             $report.sources.backend.path = Join-Path $packagingRoot 'inputs\backend\source'
             $report.sources.backend.revision = 'existing-inputs'
         }
@@ -618,7 +619,9 @@ try {
 
     $inputPinsPath = Join-Path $distDirectory 'input-pins.json'
     Write-BuildStep 'Exporting pinned input size/SHA256/SHA512 hashes.'
-    Export-InputPins -InputsRoot (Join-Path $packagingRoot 'inputs') -OutputPath $inputPinsPath | Out-Null
+    $runtimeMode = Get-PackageRuntimeMode
+    $prerequisiteNames = @(foreach ($key in @(Get-RuntimePrerequisiteKeys -RuntimeMode $runtimeMode)) { Split-Path -Path ([string]$bundleManifest.prerequisites.$key.relativePath) -Leaf })
+    Export-InputPins -InputsRoot (Join-Path $packagingRoot 'inputs') -OutputPath $inputPinsPath -RuntimeMode $runtimeMode | Out-Null
     $cachedPinsName = 'cached-release-pins.json'
     if ($null -ne $qualifiedRelease) {
         Write-BuildStep 'Exporting pinned catalogwrite client and Converter identities.'
@@ -628,12 +631,7 @@ try {
     Write-BuildStep 'Verifying Burn SHA512 bindings for adjacent payloads.'
     Assert-BurnExternalPayloadBindings `
         -BundlePath $bundlePath `
-        -PayloadPaths @(
-            $msiPath,
-            (Join-Path $distDirectory 'Docker Desktop Installer.exe'),
-            (Join-Path $distDirectory 'VC_redist.x64.exe'),
-            (Join-Path $distDirectory 'wsl_update_x64.msi')
-        )
+        -PayloadPaths (@($msiPath) + @($prerequisiteNames | ForEach-Object { Join-Path $distDirectory $_ }))
 
     $acceptance = Assert-WindowsAcceptanceEvidence -EvidencePath $AcceptanceEvidencePath
     $releaseStatus = if ($acceptance.Ok) { 'pass' } else { 'built_not_ready' }
@@ -643,15 +641,7 @@ try {
     & (Join-Path $packagingRoot 'ci\publish.ps1') -Channel $Channel
 
     Write-BuildStep 'Verifying the complete offline delivery directory and SHA256/SHA512 manifest.'
-    $requiredArtifactNames = @(
-        $bundleName,
-        $msiName,
-        'Docker Desktop Installer.exe',
-        'VC_redist.x64.exe',
-        'wsl_update_x64.msi',
-        'input-pins.json',
-        "artifacts-$Channel.json"
-    )
+    $requiredArtifactNames = @($bundleName, $msiName) + $prerequisiteNames + @('input-pins.json', "artifacts-$Channel.json")
     if ($null -ne $qualifiedRelease) {
         $requiredArtifactNames += $cachedPinsName
     }

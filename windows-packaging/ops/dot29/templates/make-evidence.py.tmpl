@@ -8,7 +8,8 @@ def load(name):
 up, post, fresh = load('upgrade-__RUN__-state.json'), load('postresume-__RUN__-state.json'), load('fresh-__RUN__-state.json')
 steady = load('steady-__RUN__.json')
 fresh_ok = bool(fresh and fresh.get('outcome') == 'SCENARIO1_FRESH_PASS')
-steady_ok = bool(steady and steady.get('exit') == 0 and float(steady.get('seconds') or 1e9) < 90 and any('且为本包 s63f 镜像与 prompt 合同' in l for l in steady.get('lines', [])))
+native = '__RUNTIME_MODE__' == 'native'
+steady_ok = bool(steady and steady.get('exit') == 0 and float(steady.get('seconds') or 1e9) < 90 and any(('且为本包原生运行时与 prompt 合同' if native else '且为本包 s63f 镜像与 prompt 合同') in l for l in steady.get('lines', [])))
 def g(d, k): return bool(d and d.get('gates', {}).get(k))
 old_ok = bool((post and post.get('outcome') == 'SCENARIO2_UPGRADE_PASS') or (up and up.get('outcome') == 'SCENARIO2_UPGRADE_PASS'))
 src = post if (post and post.get('outcome') == 'SCENARIO2_UPGRADE_PASS') else up   # __RUN__ is expected to upgrade without a reboot, so the gates live in upgrade-__RUN__-state.json
@@ -39,6 +40,22 @@ ev = {
      "note": ("__OLD_DESC__ → 0.1.4 __RUN__ on .29; " + ("MSI exit 0 with reboot pending; after reboot+logon the resume task completed the upgrade." if rebooted else "MSI exit 0, no reboot requested (pending-reboot check narrowed in 58f4c5cf), backend refreshed in place; .env seeded into the s63f prompt contract; sentinel config lines, projects and the postgres volume preserved.")),
      "evidence": "upgrade-__RUN__-state.json, upgrade-__RUN__-bootstrap.log" + (", postresume-__RUN__-state.json" if rebooted else "")}
 }
+if native:
+    ev["runtimeMode"] = "native"
+    ev["candidate"]["packagingCommit"] = "__PACKAGING_COMMIT__ (native runtime: embedded Python + portable PostgreSQL/pgvector + Windows services, no Docker/WSL)"
+    ev["candidate"].pop("appImageTarSha256", None)
+    f = ev["freshOfflineRebootResume"]
+    f["localBackend"] = g(fresh, 'local_nativeListener') and g(fresh, 'local_no18001Portproxy') and g(fresh, 'local_threeServicesRunning')
+    f.pop("containers", None)
+    f["services"] = 3 if g(fresh, 'local_threeServicesRunning') else 0
+    f["appPort"] = 18001 if g(fresh, 'local_nativeListener') else 0
+    f["origin"] = "local" if g(fresh, 'local_nativeListener') else "unknown"
+    f["note"] = "Fresh install after full wipe of product state on .29: VC++ runtime + MSI only, no Docker/WSL, no reboot; three Windows services (PostgreSQL, embedding worker, backend) and the embedded Python on 127.0.0.1:18001."
+    u = ev["oldVersionPreservation"]
+    u.pop("dbVolumes", None)
+    u["dbPreserved"] = g(src, 'dbPreserved') and g(src, 'local_migrationHistoryHasRows')
+    u["appData"] = g(src, 'dockerDataMigrated')
+    u["note"] = "__OLD_DESC__ (Docker runtime) → 0.1.4 __RUN__ (native runtime) on .29: the old compose stack's /data and database rows were carried into the native data dir and PostgreSQL (sentinel file + user_prefs row), its containers removed (volumes kept); config sentinels and projects preserved."
 out = share / 'windows-pass-dot29.json'
 out.write_text(json.dumps(ev, indent=2, ensure_ascii=False) + "\n", encoding='utf-8')
 print(json.dumps(ev, indent=1, ensure_ascii=False))

@@ -51,6 +51,11 @@ $requiredPaths = @(
     'src/templates/launcher/Complete-Offline-Setup.cmd.tmpl',
     'src/scripts/common/Common.ps1',
     'src/scripts/common/InstallerCorrectness.ps1',
+    'src/scripts/common/NativeRuntime.ps1',
+    'src/scripts/install/Install-NativeBackend.ps1',
+    'src/runtime-native/compat/fcntl.py',
+    'src/runtime-native/compat/resource.py',
+    'tests/Test-NativeRuntime.ps1',
     'ci/InstallerPackagingGates.ps1',
     'tests/Test-InstallerCorrectness.ps1',
     'tests/Invoke-SourceUnitTests.ps1',
@@ -79,7 +84,8 @@ if (-not ($portsManifest.ports.app -and $portsManifest.ports.postgres -and $port
     throw '端口 manifest 不完整。'
 }
 
-if (-not (Test-Path $inputLayout.BackendComposeBase)) {
+$runtimeMode = Get-PackageRuntimeMode
+if ($runtimeMode -eq 'docker' -and -not (Test-Path $inputLayout.BackendComposeBase)) {
     throw "缺少 compose 基础文件：$($inputLayout.BackendComposeBase)"
 }
 
@@ -154,14 +160,23 @@ if ($RequirePayloads) {
         }
     }
 
-    foreach ($imageSpec in Get-BackendImageSpecs) {
-        $tarPath = Join-Path $inputLayout.BackendImagesDir $imageSpec.TarFileName
-        if (-not (Test-Path $tarPath)) {
-            throw "缺少离线镜像 tar：$tarPath"
+    if ($runtimeMode -eq 'native') {
+        foreach ($relative in @('native-runtime.json', 'python\python.exe', 'pgsql\bin\pg_ctl.exe', 'winsw\WinSW-x64.exe')) {
+            if (-not (Test-Path (Join-Path $inputLayout.NativeRuntimeDir $relative))) {
+                throw "缺少本机原生运行时文件：$(Join-Path $inputLayout.NativeRuntimeDir $relative)（用 ops/nodocker/Prepare-NativeRuntime.ps1 生成）"
+            }
+        }
+    }
+    else {
+        foreach ($imageSpec in Get-BackendImageSpecs) {
+            $tarPath = Join-Path $inputLayout.BackendImagesDir $imageSpec.TarFileName
+            if (-not (Test-Path $tarPath)) {
+                throw "缺少离线镜像 tar：$tarPath"
+            }
         }
     }
 
-    foreach ($prereqName in @('dockerDesktop', 'vcRedist', 'wslKernel')) {
+    foreach ($prereqName in @(Get-RuntimePrerequisiteKeys -RuntimeMode $runtimeMode)) {
         $relativePath = $bundleManifest.prerequisites.$prereqName.relativePath
         $absolutePath = Join-Path $inputLayout.PrerequisitesRoot $relativePath
         if (-not (Test-Path $absolutePath)) {

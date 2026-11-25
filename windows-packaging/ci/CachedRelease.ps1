@@ -705,18 +705,60 @@ function Assert-SkipBackendImageBuildFromSource {
     }
 }
 
+function Get-NativeRuntimeTreeSha256 {
+    # Same algorithm as ops/nodocker/Prepare-NativeRuntime.ps1: sha256 over "relpath:sha256\n" of every file except the
+    # manifest itself, sorted ordinally by the forward-slash relative path.
+    param([Parameter(Mandatory = $true)][string]$Root)
+    $rootFull = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\')
+    $rows = New-Object System.Collections.Generic.List[string]
+    $files = @(Get-ChildItem -LiteralPath $rootFull -Recurse -File | Where-Object { $_.FullName.Substring($rootFull.Length + 1) -ne 'native-runtime.json' })
+    $sorted = $files | Sort-Object { $_.FullName.Substring($rootFull.Length + 1).Replace('\', '/') } -Culture ([cultureinfo]::InvariantCulture)
+    $bytes = [long]0
+    foreach ($file in $sorted) {
+        $rows.Add($file.FullName.Substring($rootFull.Length + 1).Replace('\', '/') + ':' + (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant())
+        $bytes += $file.Length
+    }
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $tree = ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($rows -join "`n") + "`n")))).Replace('-', '').ToLowerInvariant()
+    return [pscustomobject]@{ TreeSha256 = $tree; FileCount = $rows.Count; TotalBytes = $bytes }
+}
+
+function Assert-NativeRuntimeInputs {
+    param(
+        [Parameter(Mandatory = $true)][string]$NativeRoot,
+        [AllowNull()]$Pins
+    )
+    $manifestPath = Join-Path $NativeRoot 'native-runtime.json'
+    $runtimeManifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+    if ([string]$runtimeManifest.schema -ne 'xdisplayai.native-runtime/1') { throw "native-runtime.json schema is not xdisplayai.native-runtime/1: $($runtimeManifest.schema)" }
+    $actual = Get-NativeRuntimeTreeSha256 -Root $NativeRoot
+    if ($actual.TreeSha256 -ne [string]$runtimeManifest.treeSha256 -or $actual.FileCount -ne [int]$runtimeManifest.fileCount) {
+        throw "inputs/runtime/native does not match its native-runtime.json (tree $($actual.TreeSha256) / $($actual.FileCount) files vs $($runtimeManifest.treeSha256) / $($runtimeManifest.fileCount)). Rebuild it with ops/nodocker/Prepare-NativeRuntime.ps1."
+    }
+    if ($null -eq $Pins) { throw 'Input pin manifest has no nativeRuntime section; pin the runtime tree before packaging it.' }
+    if ([string]$Pins.treeSha256 -ne $actual.TreeSha256) {
+        throw "Native runtime tree $($actual.TreeSha256) is not the pinned $($Pins.treeSha256)."
+    }
+    return $actual
+}
+
 function Assert-ExistingBackendInputs {
     param(
         [Parameter(Mandatory = $true)]
         [string]$InputsRoot,
-        [string]$PinManifestPath = ''
+        [string]$PinManifestPath = '',
+        [ValidateSet('docker', 'native')][string]$RuntimeMode = 'docker'
     )
 
     if (-not (Test-Path -LiteralPath $InputsRoot -PathType Container)) {
         throw "Existing backend/prereq inputs root does not exist: $InputsRoot"
     }
+    $native = ($RuntimeMode -eq 'native')
 
-    $requiredRelativePaths = @(
+    $requiredRelativePaths = if ($native) {
+        @(Get-RequiredOfflineInputRelativePaths -RuntimeMode native) + @('backend/source/app/main.py')
+    }
+    else { @(
         'prerequisites/docker-desktop/Docker Desktop Installer.exe',
         'prerequisites/vcredist/VC_redist.x64.exe',
         'prerequisites/wsl/wsl_update_x64.msi',
@@ -726,7 +768,7 @@ function Assert-ExistingBackendInputs {
         'backend/images/redis_7.tar',
         'backend/source/app/main.py',
         'backend/compose/upstream/docker-compose.yml'
-    )
+    ) }
     foreach ($relativePath in $requiredRelativePaths) {
         $absolutePath = Get-InputsRelativePath -Root $InputsRoot -RelativePath $relativePath
         if (-not (Test-Path -LiteralPath $absolutePath)) {
@@ -737,10 +779,12 @@ function Assert-ExistingBackendInputs {
     # Only the four pinned images may sit in backend/images: the installer docker-loads every *.tar in name order, so a
     # stray backup (e.g. s63f-orches_orchestration-app_latest.tar) loaded last re-points :latest at the old image.
     $imagesDir = Get-InputsRelativePath -Root $InputsRoot -RelativePath 'backend/images'
+    if (-not $native) {
     $allowedImages = @('orches_orchestration-app_latest.tar', 'orches_embedding-http_latest.tar', 'pgvector_pgvector_pg15.tar', 'redis_7.tar')
     $strayImages = @(Get-ChildItem -LiteralPath $imagesDir -File -Force | Where-Object { $_.Name -notin $allowedImages -and $_.Name -notmatch '\.inspect\.json$' -and $_.Name -ne '.gitkeep' } | ForEach-Object { $_.Name })
     if ($strayImages.Count -gt 0) {
         throw ("backend/images holds files that would be shipped and docker-loaded: " + ($strayImages -join ', ') + '. Move backups out of the inputs tree.')
+    }
     }
     $sourceRoot = Get-InputsRelativePath -Root $InputsRoot -RelativePath 'backend/source'
     $migrationDir = Get-InputsRelativePath -Root $InputsRoot -RelativePath 'backend/migrations'
@@ -809,6 +853,10 @@ function Assert-ExistingBackendInputs {
     }
     # s70 Dockerfile COPYs pyproject.toml + uv.lock (dependencies come from the lock); the s63f 'uv.lock ignored' rule no longer applies.
 
+    if ($native) {
+        Assert-NativeRuntimeInputs -NativeRoot (Get-InputsRelativePath -Root $InputsRoot -RelativePath 'runtime/native') -Pins $manifest.nativeRuntime
+    }
+    else {
     $appTarPath = Get-InputsRelativePath -Root $InputsRoot -RelativePath 'backend/images/orches_orchestration-app_latest.tar'
     $actualAppSha = Convert-ToNormalizedSha256 -Value (Get-FileHash -Path $appTarPath -Algorithm SHA256).Hash
     $forbiddenNormalized = Convert-ToNormalizedSha256 -Value $forbiddenAppSha
@@ -820,11 +868,15 @@ function Assert-ExistingBackendInputs {
         -InspectPath (Get-InputsRelativePath -Root $InputsRoot -RelativePath 'backend/images/orches_orchestration-app_latest.inspect.json') `
         -SourceRoot $sourceRoot `
         -ExpectedRevision $revision
+    }
 
     foreach ($entry in @($manifest.files)) {
         $relativePath = [string]$entry.relativePath
         if ([string]::IsNullOrWhiteSpace($relativePath)) {
             continue
+        }
+        if ($native -and $relativePath -notin @(Get-RequiredOfflineInputRelativePaths -RuntimeMode native)) {
+            continue   # Docker Desktop / WSL / image tars are not part of the native package
         }
         $assertSha = $true
         if ($entry.PSObject.Properties.Name -contains 'assertSha256') {

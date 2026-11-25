@@ -69,6 +69,25 @@ function Get-PortsManifest {
     return Read-JsonFile -Path (Join-FromRoot 'manifests/services/ports.json')
 }
 
+function Get-PackageRuntimeMode {
+    # 'native' (embedded Python + portable PostgreSQL + Windows services) or 'docker' (Docker Desktop + WSL2 + compose).
+    $manifest = Get-BundleManifest
+    $mode = ''
+    if ($null -ne $manifest.runtime -and $manifest.runtime.PSObject.Properties.Name -contains 'mode') {
+        $mode = [string]$manifest.runtime.mode
+    }
+    if ([string]::IsNullOrWhiteSpace($mode)) { return 'docker' }
+    $mode = $mode.ToLowerInvariant()
+    if ($mode -notin @('docker', 'native')) { throw "manifests/bundle.json runtime.mode 只能是 docker 或 native：$mode" }
+    return $mode
+}
+
+function Get-RuntimePrerequisiteKeys {
+    param([string]$RuntimeMode = (Get-PackageRuntimeMode))
+    if ($RuntimeMode -eq 'native') { return @('vcRedist') }
+    return @('dockerDesktop', 'vcRedist', 'wslKernel')
+}
+
 function Get-InputLayout {
     $manifest = Get-BundleManifest
     $clientReleaseDir = if (-not [string]::IsNullOrWhiteSpace([string]$env:XDISPLAYAI_CLIENT_RELEASE_DIR)) {
@@ -84,6 +103,7 @@ function Get-InputLayout {
         BackendMigrationDir = Join-FromRoot $manifest.paths.backendMigrationDir
         BackendImagesDir   = Join-FromRoot $manifest.paths.backendImagesDir
         PrerequisitesRoot  = Join-FromRoot $manifest.paths.prerequisitesRoot
+        NativeRuntimeDir   = $(if ($manifest.paths.PSObject.Properties.Name -contains 'nativeRuntimeDir') { Join-FromRoot $manifest.paths.nativeRuntimeDir } else { Join-FromRoot 'inputs/runtime/native' })
     }
 }
 

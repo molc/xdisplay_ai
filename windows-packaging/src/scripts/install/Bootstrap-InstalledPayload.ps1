@@ -156,6 +156,41 @@ try {
     if ($Resume) {
         Write-Step '继续执行重启后的离线安装流程。'
     }
+    if (Test-NativeRuntimeMode) {
+        $nativeHealthReady = Test-LocalBackendFullyReady
+        $nativeRuntime = Get-NativeRuntimeLayout
+        $nativeSkip = Test-NativeBackendSkipAllowed `
+            -HealthReady $nativeHealthReady `
+            -InstallRecord (Read-OptionalJsonFile -Path $nativeRuntime.InstallRecord) `
+            -PackageIdentity (Read-OptionalJsonFile -Path $nativeRuntime.PackageIdentity) `
+            -PromptContract (Get-NativePromptContract)
+        if (-not $Resume -and $nativeSkip.Ok) {
+            Unregister-ResumeTask
+            Clear-BootstrapState
+            if ($LaunchClient) {
+                Write-Step '本机后端已在 127.0.0.1:18001 就绪，且为本包原生运行时与 prompt 合同，直接启动客户端。'
+                Start-XDisplayClient
+            }
+            else {
+                Write-Step '本机后端已在 127.0.0.1:18001 就绪，且为本包原生运行时与 prompt 合同，无需重复初始化。'
+            }
+            return
+        }
+        $portAnswers = $false
+        try { $portAnswers = ([int](Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:18001/healthz' -TimeoutSec 3).StatusCode -eq 200) } catch { $portAnswers = $false }
+        if ($portAnswers -and -not $nativeSkip.Ok) {
+            Write-Step ('本机 127.0.0.1:18001 健康，但不是本包原生运行时合同：' + ($nativeSkip.Reasons -join '；') + '。继续安装本机原生后端。')
+        }
+        & (Join-Path $PSScriptRoot 'Install-OfflinePrerequisites.ps1') -RuntimeMode native | Out-Null
+        & (Join-Path $PSScriptRoot 'Install-NativeBackend.ps1')
+        Unregister-ResumeTask
+        Clear-BootstrapState
+        if ($LaunchClient) {
+            Start-XDisplayClient
+        }
+        return
+    }
+
     $healthReady = Test-LocalBackendFullyReady
     $packageReady = $null
     if ($healthReady) {

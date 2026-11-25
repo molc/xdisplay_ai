@@ -1220,6 +1220,18 @@ function Test-SecretLikeValue {
 }
 
 function Get-RequiredOfflineInputRelativePaths {
+    param([ValidateSet('docker', 'native')][string]$RuntimeMode = 'docker')
+    if ($RuntimeMode -eq 'native') {
+        return @(
+            'prerequisites/vcredist/VC_redist.x64.exe',
+            'runtime/native/native-runtime.json',
+            'runtime/native/python/python.exe',
+            'runtime/native/pgsql/bin/pg_ctl.exe',
+            'runtime/native/pgsql/lib/vector.dll',
+            'runtime/native/browsers/chromium_headless_shell-1194/chrome-win/headless_shell.exe',
+            'runtime/native/winsw/WinSW-x64.exe'
+        )
+    }
     return @(
         'prerequisites/docker-desktop/Docker Desktop Installer.exe',
         'prerequisites/vcredist/VC_redist.x64.exe',
@@ -1236,7 +1248,8 @@ function Get-MissingOfflineInputRelativePaths {
         [Parameter(Mandatory = $true)]
         [string]$InputsRoot,
         [AllowEmptyCollection()]
-        [string[]]$RequiredRelativePaths = @()
+        [string[]]$RequiredRelativePaths = @(),
+        [ValidateSet('docker', 'native')][string]$RuntimeMode = 'docker'
     )
 
     $missing = @()
@@ -1244,7 +1257,7 @@ function Get-MissingOfflineInputRelativePaths {
         $RequiredRelativePaths
     }
     else {
-        @(Get-RequiredOfflineInputRelativePaths)
+        @(Get-RequiredOfflineInputRelativePaths -RuntimeMode $RuntimeMode)
     }
 
     foreach ($relativePath in $paths) {
@@ -1457,6 +1470,7 @@ function Test-WindowsAcceptanceEvidence {
 
     $fresh = $null
     $upgrade = $null
+    $nativeEvidence = ($Evidence.PSObject.Properties.Name -contains 'runtimeMode' -and [string]$Evidence.runtimeMode -eq 'native')
     if ($Evidence.PSObject.Properties.Name -contains 'freshOfflineRebootResume') {
         $fresh = $Evidence.freshOfflineRebootResume
     }
@@ -1471,7 +1485,12 @@ function Test-WindowsAcceptanceEvidence {
         if (-not [bool]$fresh.localBackend) {
             $failures.Add('全新安装验收未证明本机后端。')
         }
-        if ([int]$fresh.containers -ne 4) {
+        if ($nativeEvidence) {
+            if ([int]$fresh.services -ne 3) {
+                $failures.Add("全新安装验收本机原生服务数不是 3（实际：$($fresh.services)）。")
+            }
+        }
+        elseif ([int]$fresh.containers -ne 4) {
             $failures.Add("全新安装验收容器数不是 4（实际：$($fresh.containers)）。")
         }
         if ([int]$fresh.appPort -ne 18001) {
@@ -1492,7 +1511,12 @@ function Test-WindowsAcceptanceEvidence {
         if (-not [bool]$upgrade.projects) {
             $failures.Add('升级验收未保留用户项目。')
         }
-        if (-not [bool]$upgrade.dbVolumes) {
+        if ($nativeEvidence) {
+            if (-not [bool]$upgrade.dbPreserved) {
+                $failures.Add('升级验收未保留数据库数据。')
+            }
+        }
+        elseif (-not [bool]$upgrade.dbVolumes) {
             $failures.Add('升级验收未保留数据库卷。')
         }
     }

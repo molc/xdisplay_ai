@@ -28,11 +28,13 @@ if not re.fullmatch(r'r\d+', a.run): sys.exit('run id must look like r12')
 if not re.fullmatch(r'[0-9a-fA-F]{64}', a.bundle_sha): sys.exit('bundle sha must be 64 hex chars')
 import json
 pins = json.loads((here.parent.parent / 'manifests' / 'pins' / 'offline-inputs.s63f.json').read_text(encoding='utf-8-sig'))
+bundle = json.loads((here.parent.parent / 'manifests' / 'bundle.json').read_text(encoding='utf-8-sig'))
+runtime_mode = (bundle.get('runtime', {}).get('mode') or 'docker').lower()
 subs = {'__BACKEND_SHA__': pins['backend']['requiredRevisionFull'], '__BACKEND_TAG__': pins['backend']['requiredTag'],
         '__RUNTIME_FP__': pins['backend']['runtimeFingerprint'], '__CLIENT_SHA__': pins['client']['sha256'],
         '__CONVERTER_SHA__': pins['converter']['sha256'], '__PAGE_HTML__': pins['browserSolverPageHtmlPromptVersion'],
         '__STYLESHEET__': pins['browserSolverEngineeringStylesheetContractVersion'], '__PROMPT_TABLE__': pins['promptPins'],
-        '__RUN__': a.run, '__RUNU__': a.run.upper(), '__BUNDLE_SHA__': a.bundle_sha.lower(),
+        '__RUNTIME_MODE__': runtime_mode, '__RUN__': a.run, '__RUNU__': a.run.upper(), '__BUNDLE_SHA__': a.bundle_sha.lower(),
         '__HTTP_PORT__': str(a.http_port), '__PACKAGING_COMMIT__': a.packaging_commit,
         '__OLD_EXE__': a.baseline_exe, '__OLD_SHA__': a.baseline_sha.upper(), '__OLD_VER__': a.baseline_version,
         '__OLD_TAG__': a.baseline_tag, '__OLD_DESC__': a.baseline_desc}

@@ -46,6 +46,27 @@ while ((Get-Date) -lt $deadline) {
         $assistant = Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/api/v1/assistant/health" -TimeoutSec $requestTimeout
         $healthzStatus = [int]$healthz.StatusCode
         $assistantStatus = [int]$assistant.StatusCode
+        if ($healthzStatus -eq 200 -and $assistantStatus -eq 200 -and (Test-NativeRuntimeMode)) {
+            $nativeFacts = Get-NativeBackendOriginFacts -RequiredPort $requiredPort
+            $nativeOrigin = Test-NativeBackendOrigin `
+                -ListenerProcessPath $nativeFacts.ListenerProcessPath `
+                -ExpectedPythonPath (Get-NativeRuntimeLayout).Python `
+                -BackendServiceStatus $nativeFacts.BackendServiceStatus `
+                -PortProxyEntries $nativeFacts.PortProxyEntries `
+                -RequiredPort $requiredPort
+            if (-not $nativeOrigin.Ok) {
+                throw ("本机后端归属检查失败：" + ($nativeOrigin.Reasons -join '；'))
+            }
+            [pscustomobject]@{
+                baseUrl = $baseUrl
+                healthz = $healthzStatus
+                assistantApi = $assistantStatus
+                origin = 'local'
+                runtime = 'native'
+                status = 'ok'
+            } | ConvertTo-Json
+            return
+        }
         if ($healthzStatus -eq 200 -and $assistantStatus -eq 200) {
             $facts = Get-LocalBackendOriginFacts -HealthzStatus $healthzStatus -AssistantStatus $assistantStatus -RequiredPort $requiredPort
             $origin = Test-LocalBackendOrigin `
@@ -84,4 +105,5 @@ while ((Get-Date) -lt $deadline) {
     Start-Sleep -Seconds 5
 }
 
-throw "应用健康检查失败（本机 $baseUrl，$TimeoutSeconds 秒内未同时满足 HTTP 200 与本地 Docker 归属）：$lastError"
+$ownerText = if (Test-NativeRuntimeMode) { '本包原生运行时归属' } else { '本地 Docker 归属' }
+throw "应用健康检查失败（本机 $baseUrl，$TimeoutSeconds 秒内未同时满足 HTTP 200 与$ownerText）：$lastError"

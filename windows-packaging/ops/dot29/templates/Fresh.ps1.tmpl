@@ -22,6 +22,38 @@ function PromptContract{
  $out=if($cid.Count){((& $dk --host $hh exec $cid[0] python -c $py 2>$null)|Out-String).Trim()}else{''};$parts=@($out -split '\|')
  return [ordered]@{noOverrides=($present.Count -eq 0);overrideKeys=$present;effectivePageHtmlV22=($parts.Count -ge 4 -and $parts[0] -eq '__PAGE_HTML__');effectiveStylesheetV7=($parts.Count -ge 4 -and $parts[1] -eq '__STYLESHEET__');effectivePromptTableIsPackaged=($parts.Count -ge 4 -and $parts[2] -eq '__PROMPT_TABLE__');sketchVision90=($parts.Count -ge 4 -and $parts[3] -eq '90.0');effective=$out}
 }
+$native=('__RUNTIME_MODE__' -eq 'native')
+function NativePsql([string]$sql){$port=55432;$rt='C:\ProgramData\XDisplayAI\config\runtime.env';if(Test-Path $rt){foreach($l in [IO.File]::ReadAllLines($rt)){if($l -match '^NATIVE_POSTGRES_PORT=(\d+)'){$port=[int]$matches[1]}}};$psql='C:\Program Files\XDisplayAI\runtime\pgsql\bin\psql.exe';if(-not(Test-Path $psql)){return @{exit=-1;out='psql missing';port=$port}};$prev=$ErrorActionPreference;$ErrorActionPreference='Continue';$o=(& $psql -h 127.0.0.1 -p $port -U postgres -d ai_orchestration -t -A -X -c $sql 2>&1|Out-String).Trim();$e=$LASTEXITCODE;$ErrorActionPreference=$prev;return @{exit=$e;out=$o;port=$port}}
+function NativePromptContract{
+ $retired=@('XDISPLAY_AI_STAGED_DRAFTER_ENABLED','XDISPLAY_AI_PROMPT_VERSIONS','XDISPLAY_AI_BROWSER_SOLVER_PAGE_HTML_PROMPT_VERSION','XDISPLAY_AI_BROWSER_SOLVER_ENGINEERING_STYLESHEET_CONTRACT_VERSION','XDISPLAY_AI_SKETCH_VISION_TIMEOUT_SECONDS','XDISPLAY_AI_RAG_BACKEND','XDISPLAY_AI_RAG_ACTIVE_INDEX_VERSION','XDISPLAY_AI_RAG_EMBEDDING_VERSION','XDISPLAY_AI_LLM_MODEL_DEFAULT','XDISPLAY_AI_LLM_TIMEOUT_SECONDS','XDISPLAY_AI_BROWSER_SOLVER_ENABLED','XDISPLAY_AI_BROWSER_SOLVER_MODEL','XDISPLAY_AI_RENDER_BACKEND','XDISPLAY_AI_RENDER_CLI_BIN_PATH')
+ $ws='C:\ProgramData\XDisplayAI\workspace\backend'; $present=@();foreach($line in [IO.File]::ReadAllLines((Join-Path $ws '.env'))){if($line -match '^([A-Z0-9_]+)='){if($retired -contains $matches[1]){$present+=$matches[1]}}}
+ $pyexe='C:\Program Files\XDisplayAI\runtime\python\python.exe'
+ $py='from app.config import get_settings as g; s=g(); print(s.browser_solver_page_html_prompt_version+chr(124)+s.browser_solver_engineering_stylesheet_contract_version+chr(124)+s.prompt_versions+chr(124)+str(s.sketch_vision_timeout_seconds))'
+ $prev=$ErrorActionPreference;$ErrorActionPreference='Continue';Push-Location $ws;try{$out=((& $pyexe -c $py 2>$null)|Out-String).Trim()}finally{Pop-Location;$ErrorActionPreference=$prev};$parts=@($out -split '\|')
+ return [ordered]@{noOverrides=($present.Count -eq 0);overrideKeys=$present;effectivePageHtmlV22=($parts.Count -ge 4 -and $parts[0] -eq '__PAGE_HTML__');effectiveStylesheetV7=($parts.Count -ge 4 -and $parts[1] -eq '__STYLESHEET__');effectivePromptTableIsPackaged=($parts.Count -ge 4 -and $parts[2] -eq '__PROMPT_TABLE__');sketchVision90=($parts.Count -ge 4 -and $parts[3] -eq '90.0');effective=$out}
+}
+function NativeBackend{
+ $g=[ordered]@{}
+ $proxyText=(& netsh.exe interface portproxy show all | Out-String); $g.no18001Portproxy=(-not ($proxyText -match '\b18001\b'))
+ $pyexe='C:\Program Files\XDisplayAI\runtime\python\python.exe'
+ $listeners=@(Get-NetTCPConnection -State Listen -LocalPort 18001 -ErrorAction SilentlyContinue|ForEach-Object{$p=Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue;[pscustomobject]@{address=$_.LocalAddress;process=$p.ProcessName;path=$p.Path}})
+ $g.nativeListener=(@($listeners|Where-Object{$_.address -in @('127.0.0.1','::1') -and $_.path -eq $pyexe}).Count -gt 0 -and @($listeners|Where-Object{$_.path -ne $pyexe}).Count -eq 0)
+ $services=@(foreach($n in 'XDisplayAI-PostgreSQL','XDisplayAI-Embedding','XDisplayAI-Backend'){$s=Get-Service -Name $n -ErrorAction SilentlyContinue;[pscustomobject]@{name=$n;status=$(if($s){[string]$s.Status}else{'missing'});startType=$(if($s){[string]$s.StartType}else{''})}})
+ $g.threeServicesRunning=(@($services|Where-Object{$_.status -ne 'Running' -or $_.startType -ne 'Automatic'}).Count -eq 0)
+ $hz=HttpCode '/healthz';$ah=HttpCode '/api/v1/assistant/health';$g.bothHealth200=($hz -eq 200 -and $ah -eq 200)
+ $expected=@{'Xdisplay.exe'='__CLIENT_SHA__';'Converter.exe'='__CONVERTER_SHA__'}
+ $hashes=@();foreach($root in @('C:\Program Files\XDisplayAI\seed\client','C:\ProgramData\XDisplayAI\workspace\client')){foreach($name in $expected.Keys){$file=Join-Path $root $name;$hash=if(Test-Path $file){(Get-FileHash $file).Hash}else{''};$hashes+=@{path=$file;sha256=$hash;ok=($hash -eq $expected[$name])}}}
+ $g.allFourExePins=(@($hashes|Where-Object{-not $_.ok}).Count -eq 0)
+ $mh=NativePsql 'select count(*) from offline_migration_history;'; $g.migrationHistoryHasRows=($mh.exit -eq 0 -and $mh.out -match '^\d+$' -and [int]$mh.out -ge 3)
+ $vx=NativePsql "select extversion from pg_extension where extname='vector';"; $g.pgvectorPresent=($vx.exit -eq 0 -and $vx.out -eq '0.8.6')
+ $wsRev=if(Test-Path 'C:\ProgramData\XDisplayAI\workspace\backend\SOURCE_REVISION.txt'){([IO.File]::ReadAllText('C:\ProgramData\XDisplayAI\workspace\backend\SOURCE_REVISION.txt') -split '\r?\n')[0].Trim()}else{''}
+ $g.workspaceSourceIsS63f=($wsRev -eq '__BACKEND_SHA__')
+ $ident=try{Get-Content -Raw 'C:\Program Files\XDisplayAI\metadata\package-identity.json'|ConvertFrom-Json}catch{$null}; $rec=try{Get-Content -Raw 'C:\ProgramData\XDisplayAI\config\native-install.json'|ConvertFrom-Json}catch{$null}
+ $g.installRecordMatchesPackage=($null -ne $ident -and $null -ne $rec -and [string]$ident.packageId -eq [string]$rec.packageId -and [string]$ident.packageId)
+ $dk='C:\Program Files\Docker\Docker\resources\bin\docker.exe'; $dockerIds=@(); if(Test-Path $dk){$prev=$ErrorActionPreference;$ErrorActionPreference='Continue';$dockerIds=@((& $dk --host npipe:////./pipe/dockerDesktopLinuxEngine ps -aq --filter label=com.docker.compose.project=xdisplayai 2>$null)|Where-Object{$_ -match '^[0-9a-f]{12,64}$'});$ErrorActionPreference=$prev}
+ $g.noDockerBackendContainers=($dockerIds.Count -eq 0)
+ return [ordered]@{gates=$g;listeners=$listeners;services=$services;clientHashes=$hashes;migrationRows=$mh.out;pgvector=$vx.out;postgresPort=$mh.port;healthz=$hz;assistant=$ah;workspaceRev=$wsRev;packageId=$(if($ident){$ident.packageId}else{''})}
+}
 function LocalBackend{
  $g=[ordered]@{}
  $proxyText=(& netsh.exe interface portproxy show all | Out-String); $g.no18001Portproxy=(-not ($proxyText -match '\b18001\b'))
@@ -50,7 +82,7 @@ try{
  if(-not(Test-Path -LiteralPath $r5)){throw 'r5 bundle missing'}; $h=(Get-FileHash -LiteralPath $r5 -Algorithm SHA256).Hash; if($h -ne $r5Sha){throw ('r5 SHA mismatch '+$h)}
  $r.regsBefore=Regs; if(@($r.regsBefore|Where-Object{$_}).Count){throw 'Machine is not clean: XDisplay AI still registered'}
  if(Test-Path 'C:\ProgramData\XDisplayAI'){throw 'Machine is not clean: ProgramData exists'}
- if((Docker 'images -q --filter reference=orches/*').stdout.Trim()){throw 'Machine is not clean: orches images present'}
+ if($native){ if(@(Get-Service -Name 'XDisplayAI-*' -ErrorAction SilentlyContinue).Count){throw 'Machine is not clean: XDisplayAI services present'} } elseif((Docker 'images -q --filter reference=orches/*').stdout.Trim()){throw 'Machine is not clean: orches images present'}
  $r.bootBefore=(Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToString('o')
  Save 'PRECHECKS_OK'
  $args=@('/install','/quiet','/norestart','/log',(Join-Path $logs 'fresh-install-burn.log'))
@@ -58,19 +90,19 @@ try{
  if(-not $p.WaitForExit(2700000)){Save 'NATIVE_TIMEOUT';throw 'install timeout'}
  $p.Refresh(); $r.installExit=[int]$p.ExitCode; $r.installSeconds=[math]::Round($t.Elapsed.TotalSeconds,1); $r.regsAfterInstall=Regs; Save ('INSTALL_EXIT_'+$r.installExit)
  $r.bootAfter=(Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToString('o'); $r.gates.bootUnchanged=($r.bootBefore -eq $r.bootAfter)
- if($r.installExit -eq 3010){throw 'Fresh install requested reboot (3010) although Docker/WSL/VC are present'}
+ if($r.installExit -eq 3010){throw 'Fresh install requested reboot (3010)'}
  if($r.installExit -ne 0){throw ('install exit '+$r.installExit)}
  $r.gates.only014Registered=(@($r.regsAfterInstall).Count -ge 2 -and @($r.regsAfterInstall|Where-Object DisplayVersion -notin @('0.1.4','0.1.4.0')).Count -eq 0)
  $r.healthSeconds=WaitHealth 900
  Start-Sleep 5
  $bs=if(Test-Path 'C:\ProgramData\XDisplayAI\logs\bootstrap.log'){[IO.File]::ReadAllText('C:\ProgramData\XDisplayAI\logs\bootstrap.log')}else{''}
  $r.bootstrapLines=@($bs -split '\r?\n'|Where-Object{$_ -match '\[xdisplayai\]|Exception|错误|Error'}|Select-Object -Last 80)
- $r.gates.bootstrapImportedImages=($bs -match '导入|docker load|镜像')
+ if($native){ $r.gates.bootstrapRanNativeInstall=($bs -match '安装本机原生后端' -and $bs -match '本机原生后端已就绪') } else { $r.gates.bootstrapImportedImages=($bs -match '导入|docker load|镜像') }
  # the first readiness probe on a fresh machine is expected to fail and is handled by the bootstrap; the transcript still records it as PS>TerminatingError, so ignore that handled block and keep flagging real errors
  $bsReal=(($bs -split '\r?\n') | Where-Object { $_ -notmatch 'TerminatingError|健康检查失败（本机|无法连接到远程服务器|基础连接已经关闭|CategoryInfo|FullyQualifiedErrorId|^\s*\+|等待 PostgreSQL 接受迁移查询|lastError=' }) -join "`n"
  $r.gates.bootstrapNoError=(-not ($bsReal -cmatch 'Exception|错误：|Error:'))  # -cmatch: handled retries log lowercase "psql: error:" in lastError
- $r.prompt=PromptContract; $r.gates.promptContract=($r.prompt.noOverrides -and $r.prompt.effectivePageHtmlV22 -and $r.prompt.effectiveStylesheetV7 -and $r.prompt.effectivePromptTableIsPackaged -and $r.prompt.sketchVision90)
- $lb=LocalBackend; $r.local=$lb; foreach($k in $lb.gates.Keys){$r.gates[('local_'+$k)]=$lb.gates[$k]}
+ $r.prompt=$(if($native){NativePromptContract}else{PromptContract}); $r.gates.promptContract=($r.prompt.noOverrides -and $r.prompt.effectivePageHtmlV22 -and $r.prompt.effectiveStylesheetV7 -and $r.prompt.effectivePromptTableIsPackaged -and $r.prompt.sketchVision90)
+ $lb=$(if($native){NativeBackend}else{LocalBackend}); $r.local=$lb; foreach($k in $lb.gates.Keys){$r.gates[('local_'+$k)]=$lb.gates[$k]}
  $wsPath='C:\ProgramData\XDisplayAI\config\workspace-sync.json'; $r.workspaceSync=@($(if([IO.File]::Exists($wsPath)){@{path=$wsPath;content=[IO.File]::ReadAllText($wsPath)}}))
  $r.gates.workspaceSyncRecorded=($r.workspaceSync.Count -ge 1)
  $r.stateFiles=@(Get-ChildItem 'C:\ProgramData\XDisplayAI' -File -Recurse -Depth 1 -ErrorAction SilentlyContinue|Where-Object{$_.Name -match 'bootstrap-state|resume'}|ForEach-Object FullName)

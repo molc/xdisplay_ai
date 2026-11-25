@@ -1,6 +1,9 @@
 ﻿param(
     [switch]$RemoveVolumes,
-    [switch]$RemoveDataDirectory
+    [switch]$RemoveDataDirectory,
+    # MSI uninstall custom action: native services only (they point into Program Files, which is about to go).
+    # Data (pgdata, workspace, provider key) stays unless -RemoveDataDirectory. No-op for the Docker runtime.
+    [switch]$UninstallServices
 )
 
 Set-StrictMode -Version Latest
@@ -24,6 +27,48 @@ function Remove-ScheduledTaskIfPresent {
 Assert-Admin
 Initialize-InstallStateDirectories
 $stateLayout = Get-InstallStateLayout
+
+function Remove-NativeServices {
+    $nativeRuntime = Get-NativeRuntimeLayout
+    foreach ($name in @($nativeRuntime.BackendService, $nativeRuntime.EmbeddingService)) {
+        $service = Get-Service -Name $name -ErrorAction SilentlyContinue
+        if ($null -eq $service) { continue }
+        Write-Step "停止并删除服务 $name。"
+        Stop-Service -Name $name -Force -ErrorAction SilentlyContinue
+        $wrapper = Join-Path $nativeRuntime.ServicesRoot "$name.exe"
+        $previous = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        if (Test-Path -LiteralPath $wrapper) { & $wrapper uninstall 2>&1 | Out-Null }
+        if ($null -ne (Get-Service -Name $name -ErrorAction SilentlyContinue)) { & sc.exe delete $name 2>&1 | Out-Null }
+        $ErrorActionPreference = $previous
+    }
+    $pg = Get-Service -Name $nativeRuntime.PostgresService -ErrorAction SilentlyContinue
+    if ($null -ne $pg) {
+        Write-Step "停止并删除服务 $($nativeRuntime.PostgresService)（数据目录保留：$($nativeRuntime.PgData)）。"
+        Stop-Service -Name $nativeRuntime.PostgresService -Force -ErrorAction SilentlyContinue
+        $previous = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        & sc.exe delete $nativeRuntime.PostgresService 2>&1 | Out-Null
+        $ErrorActionPreference = $previous
+    }
+}
+
+if ($UninstallServices) {
+    if (Test-NativeRuntimeMode) {
+        Remove-NativeServices
+    }
+    return
+}
+
+if (Test-NativeRuntimeMode) {
+    Remove-NativeServices
+    Remove-ScheduledTaskIfPresent -TaskName $stateLayout.ResumeTaskName
+    Remove-ScheduledTaskIfPresent -TaskName 'XDisplayAI-BackendStartupValidation'
+    Clear-BootstrapState
+    if ($RemoveDataDirectory -and (Test-Path $stateLayout.DataRoot)) {
+        Write-Step "删除数据目录：$($stateLayout.DataRoot)"
+        Remove-Item -Path $stateLayout.DataRoot -Recurse -Force
+    }
+    return
+}
 
 $downArguments = @('down')
 if ($RemoveVolumes) {

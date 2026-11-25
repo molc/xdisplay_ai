@@ -5,6 +5,7 @@ $script:InstallRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $script:BundleMetadataCache = $null
 . (Join-Path $PSScriptRoot 'InstallerCorrectness.ps1')
 . (Join-Path $PSScriptRoot '..\update\PromptPinMigration.ps1')
+. (Join-Path $PSScriptRoot 'NativeRuntime.ps1')
 
 function Get-InstallRoot {
     return $script:InstallRoot
@@ -121,7 +122,7 @@ function Get-InstallStateLayout {
         BackendSeed = Join-Path (Get-InstallRoot) 'seed\backend'
         ClientSeed = Join-Path (Get-InstallRoot) 'seed\client'
         RuntimeEnvFile = Join-Path $configRoot 'runtime.env'
-        RuntimeDefaultsFile = Join-Path (Get-InstallRoot) 'docker\env\runtime.defaults.env'
+        RuntimeDefaultsFile = $(if ([string]$metadata.runtime.PSObject.Properties.Name -match '(^| )mode( |$)' -and [string]$metadata.runtime.mode -eq 'native') { Join-Path (Get-InstallRoot) 'runtime\env\runtime.defaults.env' } else { Join-Path (Get-InstallRoot) 'docker\env\runtime.defaults.env' })
         BootstrapLog = Join-Path $logsRoot 'bootstrap.log'
         BootstrapStateFile = Join-Path $configRoot 'bootstrap-state.json'
         ResumeTaskName = 'XDisplayAI-ResumeSetup'

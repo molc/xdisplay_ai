@@ -58,6 +58,7 @@ $fileNameSuffix = if ([string]::IsNullOrWhiteSpace($channelManifest.bundleVersio
 $msiPath = Join-Path $stagingLayout.Dist "XDisplayAI-$baseVersion$fileNameSuffix.msi"
 $bundlePath = Join-Path $stagingLayout.Dist "XDisplayAI-$baseVersion$fileNameSuffix.exe"
 
+$runtimeMode = Get-PackageRuntimeMode
 $dockerInstallerPath = Join-Path $inputLayout.PrerequisitesRoot $bundleManifest.prerequisites.dockerDesktop.relativePath
 $vcRedistPath = Join-Path $inputLayout.PrerequisitesRoot $bundleManifest.prerequisites.vcRedist.relativePath
 $wslKernelInstallerPath = Join-Path $inputLayout.PrerequisitesRoot $bundleManifest.prerequisites.wslKernel.relativePath
@@ -98,6 +99,7 @@ Write-Step '构建 Burn bundle。'
     -d Manufacturer="$($bundleManifest.bundle.manufacturer)" `
     -d BundleUpgradeCode="$($bundleManifest.bundle.upgradeCodes.bundle)" `
     -d AppMsiPath="$msiPath" `
+    -d RuntimeMode="$runtimeMode" `
     -d DockerDesktopInstallerPath="$dockerInstallerPath" `
     -d VcRedistPath="$vcRedistPath" `
     -d WslKernelInstallerPath="$wslKernelInstallerPath" `
@@ -109,9 +111,9 @@ if (-not (Test-Path $bundlePath)) {
 }
 
 $offlinePrereqArtifacts = @(
-    Join-Path $stagingLayout.Dist (Split-Path -Path $dockerInstallerPath -Leaf)
-    Join-Path $stagingLayout.Dist (Split-Path -Path $vcRedistPath -Leaf)
-    Join-Path $stagingLayout.Dist (Split-Path -Path $wslKernelInstallerPath -Leaf)
+    foreach ($key in @(Get-RuntimePrerequisiteKeys -RuntimeMode $runtimeMode)) {
+        Join-Path $stagingLayout.Dist (Split-Path -Path ([string]$bundleManifest.prerequisites.$key.relativePath) -Leaf)
+    }
 )
 
 $missingOfflinePrereqArtifacts = @($offlinePrereqArtifacts | Where-Object { -not (Test-Path $_) })

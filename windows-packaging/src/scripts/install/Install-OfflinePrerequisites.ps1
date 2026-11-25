@@ -1,4 +1,9 @@
-﻿Set-StrictMode -Version Latest
+﻿param(
+    [ValidateSet('docker', 'native')]
+    [string]$RuntimeMode = 'docker'
+)
+
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot '..\\common\\Common.ps1')
@@ -22,6 +27,14 @@ function Test-VCRuntimeInstalled {
     catch {
         return $false
     }
+}
+
+if ($RuntimeMode -eq 'native') {
+    Write-Step '检查本机原生运行时前置依赖（VC++ 运行库）。'
+    if (-not (Test-VCRuntimeInstalled)) {
+        throw '以下前置依赖在 MSI 安装后仍未安装：Microsoft Visual C++ Runtime。请从包含 bundle.exe 的完整离线目录重新运行安装，不要单独运行 MSI 或 Complete Offline Setup。'
+    }
+    return [pscustomobject]@{ RebootRequired = $false; RebootReasons = @() }
 }
 
 function Test-PendingReboot {

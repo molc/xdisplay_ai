@@ -1,0 +1,69 @@
+{
+ "schema": "xdisplayai.native-runtime-kit/1",
+ "components": {
+  "python": "3.11.9 embeddable amd64",
+  "postgresql": "15.13-1 windows-x64 binaries (EDB)",
+  "pgvector": "0.8.6 pg15 (andreiramani/pgvector_pgsql_windows 0.8.6_15)",
+  "chromiumHeadlessShell": "1194 (141.0.7390.37) for playwright 1.56.0",
+  "winsw": "2.14.0 x64",
+  "ocrModels": "docker/strict-ocr/model-manifest.json @ prod/s70",
+  "pythonRequirements": "uv export --frozen --no-dev @ prod/s70 minus uvloop (win32-excluded) + playwright==1.56.0"
+ },
+ "files": [
+  {
+   "name": "WinSW-x64.exe",
+   "sha256": "4ebd9dc3e817f80b2bd8c18f5bfe0d550241c1d08b57bd9694777a6e56a7b24f",
+   "bytes": 18845338
+  },
+  {
+   "name": "chromium-headless-shell-win64.zip",
+   "sha256": "c745ef87016c69b11f461ca5eced32c69abcf1ae450e37b450585de9f446e103",
+   "bytes": 95373298
+  },
+  {
+   "name": "compat-fcntl.py",
+   "sha256": "1dd1f09bdd2a602fc2c12abd35348b0956357b2ac29e1287d2897cbe099419cd",
+   "bytes": 1293
+  },
+  {
+   "name": "compat-resource.py",
+   "sha256": "7f259dc235f589f2fb83aef936be18930c5fbc4f2ea6725e1f6aed2f30eea521",
+   "bytes": 827
+  },
+  {
+   "name": "get-pip.py",
+   "sha256": "356e0d0de21cdc348c3394084d90939b85e4246c4d14c76aee6ca4f46646ea98",
+   "bytes": 2397294
+  },
+  {
+   "name": "ocr-models.tar.gz",
+   "sha256": "6c5b67a16ec0305788d8131c7b68d539e6afb64ef59e0a4aa974da5536864f60",
+   "bytes": 22168199
+  },
+  {
+   "name": "postgresql-15.13-1-windows-x64-binaries.zip",
+   "sha256": "253b256c73dda421aa701a2c80b6bc858e9320efa298cdcf54d989e0f64fc0a2",
+   "bytes": 312443312
+  },
+  {
+   "name": "python-3.11.9-embed-amd64.zip",
+   "sha256": "009d6bf7e3b2ddca3d784fa09f90fe54336d5b60f0e0f305c37f400bf83cfd3b",
+   "bytes": 11249023
+  },
+  {
+   "name": "req-win.txt",
+   "sha256": "5f4ead000698198f1b3c1b669848d61d0891adb57b1ac55d79144132d8dc9644",
+   "bytes": 1366
+  },
+  {
+   "name": "vector.v0.8.6-pg15.zip",
+   "sha256": "ac109a074654faf03e5b989963ed855f9acb0ceb5953c4ab8a285212800d1c19",
+   "bytes": 169575
+  },
+  {
+   "name": "wheels.tar.gz",
+   "sha256": "acc1dd8ad058ea7eaa3c1b0bcafc703f5c899dc339d3111e796281872c09d1a2",
+   "bytes": 160599639
+  }
+ ]
+}

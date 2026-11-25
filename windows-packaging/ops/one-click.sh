@@ -14,7 +14,7 @@ mark(){ touch "$STATE/$1"; }; done_(){ [ -e "$STATE/$1" ]; }
 phase(){ local n="$1"; shift; if done_ "$n"; then echo "[skip] $n"; return 0; fi; echo "== $n $(date '+%m-%d %H:%M')"; "$@"; mark "$n"; }
 wait_share(){ # wait_share <file> <regex-of-success> <seconds> ; prints the file, fails on timeout
   local f="$SHARE/$1" re="$2" t="$3" i; for ((i=0;i<t;i+=20)); do if h "test -s $f" && h "grep -q '$re' $f"; then h "cat $f"; return 0; fi; if h "test -s $f" && h "grep -q 'FAIL\|ERROR' $f"; then h "cat $f"; return 1; fi; sleep 20; done; echo "TIMEOUT waiting $1"; return 1; }
-sync_ops(){ h "mkdir -p $OPS $(dirname $OPS)/manifests/pins"; scp -q -r ops/host ops/builder ops/dot29 "$HOST:$OPS/"; scp -q manifests/pins/offline-inputs.s63f.json "$HOST:$(dirname $OPS)/manifests/pins/"; h "chmod +x $OPS/host/*.sh"; }   # render-run.py reads the pins two levels above ops/host
+sync_ops(){ h "mkdir -p $OPS $(dirname $OPS)/manifests/pins"; scp -q -r ops/host ops/builder ops/dot29 "$HOST:$OPS/"; scp -q manifests/pins/offline-inputs.s63f.json "$HOST:$(dirname $OPS)/manifests/pins/"; scp -q manifests/bundle.json "$HOST:$(dirname $OPS)/manifests/"; h "chmod +x $OPS/host/*.sh"; }   # render-run.py reads the pins two levels above ops/host
 free_port(){ # free_port <from> : first free TCP port on the host at or above <from>
   h "p=$1; while ss -ltn | grep -q \":\$p \"; do p=\$((p+1)); done; echo \$p"; }
 overlay_root(){ h 'for p in $(ss -ltnp | grep ":18049 " | grep -o "pid=[0-9]*" | cut -d= -f2); do readlink /proc/$p/cwd; break; done' ; }
