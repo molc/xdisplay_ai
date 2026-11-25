@@ -7,7 +7,7 @@
 set -euo pipefail
 HOST=root@172.19.103.18; VM=win11-wsl2-builder; OPS=/dev/shm/xdai-ops; SHARE=/tmp/xdisplay29-rdp-results/xdai; HOSTDIR=/tmp/xdai-s63f
 REPO="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)/windows-packaging"; cd "$REPO"
-h(){ ssh -o BatchMode=yes -o ServerAliveInterval=30 "$HOST" "$@"; }
+h(){ ssh -n -o BatchMode=yes -o ServerAliveInterval=30 "$HOST" "$@"; }   # -n: never hand our stdin to a remote command (a detached server there held ssh open for 47 min)
 qga(){ local f="$1" r="/tmp/oc-$(basename "$1")"; scp -q "$f" "$HOST:$r"; h "python3 $OPS/host/qga.py $VM $r" | tr -d '\r' | grep -v '^GUEST_EXEC_PID\|^out-data MARK\|^GUEST_EXIT\|^$' || true; }
 qgac(){ local f; f=$(mktemp -t oc).ps1; printf '"MARK oc"\n%s\n' "$1" > "$f"; qga "$f"; rm -f "$f"; }
 mark(){ touch "$STATE/$1"; }; done_(){ [ -e "$STATE/$1" ]; }
@@ -46,7 +46,8 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile -NonInter
     qgac "& T:\logs\Invoke-DeltaUpload.ps1 -Run $RUN -PreviousRun $PREV -ReceiverUrl http://172.19.103.18:$PORT_RECV/"
     local last; while :; do sleep 30; last=$(qgac "Get-Content 'T:\logs\upload-$RUN-progress.txt' -Tail 1" | tr -d '\r' | tail -1); echo "$last"; [[ "$last" == DONE* ]] && break; [[ "$last" == ERROR* ]] && return 1; done
     h "cd $PKG && for f in \$(ls); do case \$f in *.partial) rm -f \$f;; esac; done; python3 -I $OPS/host/verify-dist.py $PKG | grep -v '^OK'" | tee "$STATE/verify-dist.txt"; ! grep '^BAD ' "$STATE/verify-dist.txt" | grep -qv NOT_READY.txt   # NOT_READY.txt legitimately differs until the release gate
-    h "ss -ltn | grep -q ':$PORT_PKG ' || (cd $PKG && setsid nohup python3 -m http.server $PORT_PKG --bind 172.19.103.18 >/dev/null 2>&1 </dev/null &); sleep 1; sha256sum $PKG/XDisplayAI-0.1.4-dev.exe | cut -c1-64" | tail -1 > "$STATE/bundle.sha"; echo "bundle sha $(cat "$STATE/bundle.sha")"; }
+    h "ss -ltn | grep -q ':$PORT_PKG ' || (cd $PKG && setsid nohup python3 -m http.server $PORT_PKG --bind 172.19.103.18 >/dev/null 2>&1 </dev/null &) ; true"
+    sleep 2; h "sha256sum $PKG/XDisplayAI-0.1.4-dev.exe" | cut -c1-64 > "$STATE/bundle.sha"; [ "$(wc -c < "$STATE/bundle.sha" | tr -d ' ')" = 65 ] || { echo "no bundle sha"; return 1; }; echo "bundle sha $(cat "$STATE/bundle.sha")"; }
   render(){ local args=(); if [ "$BASELINE" != 013 ]; then local bsha; bsha=$(h "sha256sum /dev/shm/xdai-deliver-$BASELINE/XDisplayAI-0.1.4-dev.exe 2>/dev/null || sha256sum /dev/shm/xdai-pkg-$BASELINE/XDisplayAI-0.1.4-dev.exe" | cut -c1-64); [ ${#bsha} -eq 64 ] || { echo "no baseline package for $BASELINE on host"; return 1; }
       args=(--baseline-exe "C:\\Users\\Public\\XDisplayAI-014-candidate\\pkg-$BASELINE\\XDisplayAI-0.1.4-dev.exe" --baseline-sha "$bsha" --baseline-version 0.1.4 --baseline-tag "$BASELINE" --baseline-desc "0.1.4 $BASELINE (previously delivered package)"); fi
     local qargs=''; [ ${#args[@]} -gt 0 ] && qargs=$(printf '%q ' "${args[@]}")
