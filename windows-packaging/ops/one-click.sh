@@ -8,7 +8,7 @@ set -euo pipefail
 HOST=root@172.19.103.18; VM=win11-wsl2-builder; OPS=/dev/shm/xdai-ops; SHARE=/tmp/xdisplay29-rdp-results/xdai; HOSTDIR=/tmp/xdai-s63f
 REPO="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)/windows-packaging"; cd "$REPO"
 h(){ ssh -o BatchMode=yes -o ServerAliveInterval=30 "$HOST" "$@"; }
-qga(){ local f="$1" r="/tmp/oc-$(basename "$1")"; scp -q "$f" "$HOST:$r"; h "python3 $OPS/host/qga.py $VM $r" | grep -v '^GUEST_EXEC_PID\|^out-data MARK' || true; }
+qga(){ local f="$1" r="/tmp/oc-$(basename "$1")"; scp -q "$f" "$HOST:$r"; h "python3 $OPS/host/qga.py $VM $r" | tr -d '\r' | grep -v '^GUEST_EXEC_PID\|^out-data MARK\|^GUEST_EXIT\|^$' || true; }
 qgac(){ local f; f=$(mktemp -t oc).ps1; printf '"MARK oc"\n%s\n' "$1" > "$f"; qga "$f"; rm -f "$f"; }
 mark(){ touch "$STATE/$1"; }; done_(){ [ -e "$STATE/$1" ]; }
 phase(){ local n="$1"; shift; if done_ "$n"; then echo "[skip] $n"; return 0; fi; echo "== $n $(date '+%m-%d %H:%M')"; "$@"; mark "$n"; }
