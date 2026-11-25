@@ -1229,6 +1229,7 @@ function Get-RequiredOfflineInputRelativePaths {
             'runtime/native/pgsql/bin/pg_ctl.exe',
             'runtime/native/pgsql/lib/vector.dll',
             'runtime/native/browsers/chromium_headless_shell-1194/chrome-win/headless_shell.exe',
+            'runtime/native/browsers/winldd-1007/PrintDeps.exe',
             'runtime/native/winsw/WinSW-x64.exe'
         )
     }

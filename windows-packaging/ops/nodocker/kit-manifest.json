@@ -7,7 +7,8 @@
   "chromiumHeadlessShell": "1194 (141.0.7390.37) for playwright 1.56.0",
   "winsw": "2.14.0 x64",
   "ocrModels": "docker/strict-ocr/model-manifest.json @ prod/s70",
-  "pythonRequirements": "uv export --frozen --no-dev @ prod/s70 minus uvloop (win32-excluded) + playwright==1.56.0"
+  "pythonRequirements": "uv export --frozen --no-dev @ prod/s70 minus uvloop (win32-excluded) + playwright==1.56.0",
+  "winldd": "1007 (playwright 1.56.0 Windows dependency checker)"
  },
  "files": [
   {
@@ -64,6 +65,11 @@
    "name": "wheels.tar.gz",
    "sha256": "acc1dd8ad058ea7eaa3c1b0bcafc703f5c899dc339d3111e796281872c09d1a2",
    "bytes": 160599639
+  },
+  {
+   "name": "winldd-win64.zip",
+   "sha256": "0069f0d11d4ad6df068a068c003d22fe7dbec192a47bba64b2e115e9c8ce41d8",
+   "bytes": 128684
   }
  ]
 }

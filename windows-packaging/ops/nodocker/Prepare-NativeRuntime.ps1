@@ -85,6 +85,12 @@ try {
     if (-not (Test-Path (Join-Path $shell 'chrome-win\headless_shell.exe'))) { throw 'headless_shell.exe missing' }
     Set-Content -LiteralPath (Join-Path $shell 'INSTALLATION_COMPLETE') -Value '' -Encoding ASCII
     Set-Content -LiteralPath (Join-Path $shell 'chrome-win\DEPENDENCIES_VALIDATED') -Value '' -Encoding ASCII
+    # Playwright on Windows validates browser DLL dependencies with winldd (PrintDeps.exe) before launching
+    $winldd = Join-Path $OutRoot 'browsers\winldd-1007'
+    New-Item -ItemType Directory -Force -Path $winldd | Out-Null
+    & tar.exe -xf (Join-Path $kit 'winldd-win64.zip') -C $winldd; if ($LASTEXITCODE -ne 0) { throw 'extract winldd' }
+    if (-not (Test-Path (Join-Path $winldd 'PrintDeps.exe'))) { throw 'PrintDeps.exe missing' }
+    Set-Content -LiteralPath (Join-Path $winldd 'INSTALLATION_COMPLETE') -Value '' -Encoding ASCII
 
     L 'WINSW_OCR'
     New-Item -ItemType Directory -Force -Path (Join-Path $OutRoot 'winsw'), (Join-Path $OutRoot 'ocr-models') | Out-Null
