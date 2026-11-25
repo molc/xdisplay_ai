@@ -13,8 +13,10 @@ qgac(){ local f; f=$(mktemp -t oc).ps1; printf '"MARK oc"\n%s\n' "$1" > "$f"; qg
 mark(){ touch "$STATE/$1"; }; done_(){ [ -e "$STATE/$1" ]; }
 phase(){ local n="$1"; shift; if done_ "$n"; then echo "[skip] $n"; return 0; fi; echo "== $n $(date '+%m-%d %H:%M')"; "$@"; mark "$n"; }
 wait_share(){ # wait_share <file> <regex-of-success> <seconds> ; prints the file, fails on timeout
-  local f="$SHARE/$1" re="$2" t="$3" i; for ((i=0;i<t;i+=20)); do if h "test -s $f" && h "grep -q '$re' $f"; then h "cat $f"; return 0; fi; if h "test -s $f" && h "grep -q 'STOPPED_FAIL\|FAILED\|ERROR' $f"; then h "cat $f"; return 1; fi; sleep 20; done; echo "TIMEOUT waiting $1"; return 1; }
+  local f="$SHARE/$1" re="$2" t="$3" i; for ((i=0;i<t;i+=20)); do if h "test -s $f" && h "grep -q '$re' $f"; then h "cat $f"; return 0; fi; if h "test -s $f" && h "grep -q 'FAIL\|ERROR' $f"; then h "cat $f"; return 1; fi; sleep 20; done; echo "TIMEOUT waiting $1"; return 1; }
 sync_ops(){ h "mkdir -p $OPS"; scp -q -r ops/host ops/builder ops/dot29 "$HOST:$OPS/"; h "chmod +x $OPS/host/*.sh"; }
+free_port(){ # free_port <from> : first free TCP port on the host at or above <from>
+  h "p=$1; while ss -ltn | grep -q \":\$p \"; do p=\$((p+1)); done; echo \$p"; }
 overlay_root(){ h 'for p in $(ss -ltnp | grep ":18049 " | grep -o "pid=[0-9]*" | cut -d= -f2); do readlink /proc/$p/cwd; break; done' ; }
 
 cmd_client(){ # client <tag> <tar.gz>
@@ -42,13 +44,15 @@ cmd_package(){
 Start-Process powershell -WindowStyle Hidden -ArgumentList \"-NoProfile -ExecutionPolicy Bypass -File T:\logs\Sync-SourceOverlay.ps1 -Run $RUN -BaseUrl \$b/$RUN\"; Start-Sleep 15
 Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File T:\logs\Invoke-NativeBuild.ps1 -Run $RUN -SourceCommit $HEAD -Reason \"$REASON\"'; 'kicked'"
     local out; while :; do sleep 240; out=$(qgac "& T:\logs\Get-BuildPhase.ps1 -Run $RUN" | grep PHASE || true); echo "$(date +%H:%M) $out"; echo "$out" | grep -q 'NATIVE_EXIT0_ACCEPTANCE_PENDING' && break; echo "$out" | grep -q 'STOPPED\|exit=[1-9]' && { qgac "Get-Content 'T:\logs\\$RUN-state.json' -Raw"; qgac "Get-Content 'T:\logs\\$RUN-unit-tests.log' -Tail 20"; return 1; }; done; }
-  upload(){ h "mkdir -p $PKG && cp -al /dev/shm/xdai-pkg-$PREV/. $PKG/ 2>/dev/null; rm -f $PKG/NOT_READY.txt; ss -ltn | grep -q ':$PORT_RECV ' || (setsid nohup python3 -I $OPS/host/recv.py $PORT_RECV $PKG >/dev/shm/recv-$RUN.log 2>&1 </dev/null &); sleep 1"
+  upload(){ h "mkdir -p $PKG && cp -al /dev/shm/xdai-pkg-$PREV/. $PKG/ 2>/dev/null; rm -f $PKG/NOT_READY.txt"
+    # a receiver left over from an older run may already own the planned port and would swallow the upload into its own dir (r16, 2026-11-25): always start ours on a free port
+    PORT_RECV=$(free_port $PORT_RECV); echo "$PORT_RECV" > "$STATE/recv.port"; h "(cd /dev/shm && setsid nohup python3 -I $OPS/host/recv.py $PORT_RECV $PKG >/dev/shm/recv-$RUN.log 2>&1 </dev/null &) ; sleep 1; ss -ltnp | grep ':$PORT_RECV ' >/dev/null && echo RECV_UP"
     qgac "& T:\logs\Invoke-DeltaUpload.ps1 -Run $RUN -PreviousRun $PREV -ReceiverUrl http://172.19.103.18:$PORT_RECV/"
     local last; while :; do sleep 30; last=$(qgac "Get-Content 'T:\logs\upload-$RUN-progress.txt' -Tail 1" | tr -d '\r' | tail -1); echo "$last"; [[ "$last" == DONE* ]] && break; [[ "$last" == ERROR* ]] && return 1; done
     h "cd $PKG && for f in \$(ls); do case \$f in *.partial) rm -f \$f;; esac; done; python3 -I $OPS/host/verify-dist.py $PKG | grep -v '^OK'" | tee "$STATE/verify-dist.txt"; ! grep '^BAD ' "$STATE/verify-dist.txt" | grep -qv NOT_READY.txt   # NOT_READY.txt legitimately differs until the release gate
-    h "ss -ltn | grep -q ':$PORT_PKG ' || (cd $PKG && setsid nohup python3 -m http.server $PORT_PKG --bind 172.19.103.18 >/dev/null 2>&1 </dev/null &) ; true"
+    PORT_PKG=$(free_port $PORT_PKG); echo "$PORT_PKG" > "$STATE/pkg.port"; h "(cd $PKG && setsid nohup python3 -m http.server $PORT_PKG --bind 172.19.103.18 >/dev/null 2>&1 </dev/null &) ; true"
     sleep 2; h "sha256sum $PKG/XDisplayAI-0.1.4-dev.exe" | cut -c1-64 > "$STATE/bundle.sha"; [ "$(wc -c < "$STATE/bundle.sha" | tr -d ' ')" = 65 ] || { echo "no bundle sha"; return 1; }; echo "bundle sha $(cat "$STATE/bundle.sha")"; }
-  render(){ local args=(); if [ "$BASELINE" != 013 ]; then local bsha; bsha=$(h "sha256sum /dev/shm/xdai-deliver-$BASELINE/XDisplayAI-0.1.4-dev.exe 2>/dev/null || sha256sum /dev/shm/xdai-pkg-$BASELINE/XDisplayAI-0.1.4-dev.exe" | cut -c1-64); [ ${#bsha} -eq 64 ] || { echo "no baseline package for $BASELINE on host"; return 1; }
+  render(){ PORT_PKG=$(cat "$STATE/pkg.port"); local args=(); if [ "$BASELINE" != 013 ]; then local bsha; bsha=$(h "sha256sum /dev/shm/xdai-deliver-$BASELINE/XDisplayAI-0.1.4-dev.exe 2>/dev/null || sha256sum /dev/shm/xdai-pkg-$BASELINE/XDisplayAI-0.1.4-dev.exe" | cut -c1-64); [ ${#bsha} -eq 64 ] || { echo "no baseline package for $BASELINE on host"; return 1; }
       args=(--baseline-exe "C:\\Users\\Public\\XDisplayAI-014-candidate\\pkg-$BASELINE\\XDisplayAI-0.1.4-dev.exe" --baseline-sha "$bsha" --baseline-version 0.1.4 --baseline-tag "$BASELINE" --baseline-desc "0.1.4 $BASELINE (previously delivered package)"); fi
     local qargs=''; [ ${#args[@]} -gt 0 ] && qargs=$(printf '%q ' "${args[@]}")
     h "python3 $OPS/host/render-run.py --run $RUN --bundle-sha $(cat "$STATE/bundle.sha") --http-port $PORT_PKG --packaging-commit ${HEAD:0:8} --force $qargs && for f in Wipe-29.ps1 Reboot-29.ps1 Launch-Client-29.ps1; do printf '\xEF\xBB\xBF' | cat - $OPS/dot29/\$f > $SHARE/\$f; done && cd $SHARE && rm -f stage-$RUN.json upgrade-$RUN-DONE.txt steady-$RUN-DONE.txt wipe-DONE.txt fresh-$RUN-DONE.txt"; }
@@ -59,7 +63,7 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile -NonInter
   wipe(){ rdp; h "bash $OPS/host/launch-elev.sh 'xdai\\Wipe-29.ps1' wipe-$RUN" >/dev/null; wait_share "wipe-DONE.txt" 'WIPE_CLEAN' 1800; }
   fresh(){ rdp; h "bash $OPS/host/launch-elev.sh 'xdai\\Fresh-$RUNU-29.ps1' fr-$RUN" >/dev/null; wait_share "fresh-$RUN-DONE.txt" 'SCENARIO1_FRESH_PASS' 3600; }
   word(){ rdp; h "bash $OPS/host/word-walk.sh $RUN ${N}1 $HOSTDIR/word-$RUN" | tail -3 | tee "$STATE/word.txt"; mkdir -p ~/Downloads/XDisplayAI-0.1.4-dev-s63f-$RUN-word; rsync -aq -e ssh "$HOST:$HOSTDIR/word-$RUN/" ~/Downloads/XDisplayAI-0.1.4-dev-s63f-$RUN-word/; grep -q '^SAVE_GATE SAVED' "$STATE/word.txt"; }
-  release(){ h "python3 -I $HOSTDIR/make-evidence-$RUN.py | tail -1; mkdir -p $ROOT/$RUN && cp $SHARE/windows-pass-dot29.json $ROOT/$RUN/" | tee "$STATE/evidence.txt"; grep -q 'fresh_ok True old_ok True steady_ok True' "$STATE/evidence.txt"
+  release(){ PORT_RECV=$(cat "$STATE/recv.port"); h "python3 -I $HOSTDIR/make-evidence-$RUN.py | tail -1; mkdir -p $ROOT/$RUN && cp $SHARE/windows-pass-dot29.json $ROOT/$RUN/" | tee "$STATE/evidence.txt"; grep -q 'fresh_ok True old_ok True steady_ok True' "$STATE/evidence.txt"
     qgac "& T:\logs\Invoke-VerifyPass.ps1 -Run $RUN -EvidenceUrl http://172.19.103.18:18049/$RUN/windows-pass-dot29.json"
     local last; while :; do sleep 60; last=$(qgac "Get-Content 'T:\logs\\$RUN-verify-pass.stdout.log' -Tail 1 -ErrorAction SilentlyContinue" | tr -d '\r' | tail -1); echo "$(date +%H:%M) $last"; [[ "$last" == "EXIT 0" ]] && break; [[ "$last" == EXIT* ]] && { qgac "Get-Content 'T:\logs\\$RUN-verify-pass.stdout.log' -Tail 40"; return 1; }; done
     qgac "& T:\logs\Upload-DistMeta.ps1 -Run $RUN -ReceiverUrl http://172.19.103.18:$PORT_RECV/" | tail -3
