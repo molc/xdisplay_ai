@@ -32,6 +32,7 @@ git commit -am 'pins: client …'
 ops/one-click.sh package r16 --prev r15 --baseline r15 --reason 'client save fix'
 #   --prev     上一个 run（builder 树当前等于它的 sourceCommit；dist 增量上传的种子）
 #   --baseline 场景二先装哪个包再升级：013（客户的 0.1.3）或 .29 上已暂存的 0.1.4 包 id（s63f = 2026-11-11 交付的 r12；或任一以前的 run）。
+#              宿主机上要有 /dev/shm/xdai-deliver-<id>（s63f 是指向 xdai-deliver-r12 的软链）或 xdai-pkg-<id>。
 #              交付前必须用"上一次真正交付给客户的包"做一次 --baseline，再用 013 做一次（两次都要过）。
 #   --no-word  跳过 Word GUI 走查；--deliver-only 只做证据→放行→交付
 ```
