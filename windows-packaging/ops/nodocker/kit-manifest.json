@@ -38,8 +38,8 @@
   },
   {
    "name": "ocr-models.tar.gz",
-   "sha256": "e88d5d7205d797970f75e21b7658955efbfb7b201722adadb96429da741b059f",
-   "bytes": 22167790
+   "sha256": "be492c12fcdb0fb5a4c1260082c6101843d2509f6556a142ec57c0a8feb07ff3",
+   "bytes": 22121140
   },
   {
    "name": "postgresql-15.13-1-windows-x64-binaries.zip",
@@ -63,8 +63,8 @@
   },
   {
    "name": "wheels.tar.gz",
-   "sha256": "c34d34debddca7c502dfcc12acedcbf47cf8fd06bf9923c288998c2806e070a0",
-   "bytes": 160592708
+   "sha256": "2d96ef73bbc0ea0d7b9d4fabbaa361d08ea4b2f609f4409149e625e6db830f86",
+   "bytes": 160579685
   },
   {
    "name": "winldd-win64.zip",

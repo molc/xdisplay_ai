@@ -138,7 +138,8 @@ with sync_playwright() as p:
 
     L 'MANIFEST'
     # macOS tar leaves AppleDouble '._*' entries in kit archives; they are not runtime files
-    Get-ChildItem -LiteralPath $OutRoot -Recurse -Force -File -Filter '._*' | Remove-Item -Force
+    # (a '._.' name has a trailing dot that Win32 strips, so delete through the \\?\ namespace)
+    Get-ChildItem -LiteralPath $OutRoot -Recurse -Force -File | Where-Object { $_.Name -like '._*' } | ForEach-Object { [System.IO.File]::Delete('\\?\' + $_.FullName) }
     Get-ChildItem -LiteralPath $OutRoot -Recurse -Directory -Filter '__pycache__' | ForEach-Object { cmd /c "rmdir /s /q `"$($_.FullName)`"" }
     $rows = New-Object System.Collections.Generic.List[string]; $bytes = [long]0
     $files = Get-ChildItem -LiteralPath $OutRoot -Recurse -File | Sort-Object { $_.FullName.Substring($OutRoot.Length + 1).Replace('\', '/') } -Culture ([cultureinfo]::InvariantCulture)
