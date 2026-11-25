@@ -9,6 +9,8 @@ X(){ bash "$H/x29.sh" "$OUT" "$@" >/dev/null; }
 mkdir -p "$OUT"; printf '{"run":"%s","name":"%s"}' "$RUN" "$NAME" > "$SHARE/word-walk.json"
 cp "$H/../dot29/Word-Walk-Launch-29.ps1" "$SHARE/Word-Walk-Launch-29.ps1.tmp"; printf '\xEF\xBB\xBF' | cat - "$SHARE/Word-Walk-Launch-29.ps1.tmp" > "$SHARE/Word-Walk-Launch-29.ps1"; rm -f "$SHARE/Word-Walk-Launch-29.ps1.tmp"
 bash "$H/run29p.sh" 'xdai\Word-Walk-Launch-29.ps1' 30 word-launch >/dev/null
+# Xdisplay.exe carries a requireAdministrator manifest: launched by a non-elevated shell it shows UAC on the secure desktop; "是" measured at (698,598)
+X shot 00-launch click 698 598 sleep 25
 X shot 01-start-screen
 X click 725 191 sleep 2 shot 02-new-project-dialog click 685 343 sleep 1 shot 03-item1-resolution-dropdown   # item 1: dropdown lists resolutions
 X type 8 key Return sleep 1 click 685 239 type "$NAME" sleep 1 click 1080 517 sleep 8 shot 04-item2-4-5-6-canvas-800x480   # items 2 (window buttons), 4 (键盘页), 5 (first canvas), 6
