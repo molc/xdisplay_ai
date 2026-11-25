@@ -25,5 +25,25 @@ L ("CLIENT_COMPILED in {0}s" -f [int]$sw.Elapsed.TotalSeconds)
 $exe='T:\work\client__TAG__-compiled\Xdisplay.exe'
 L ("EXE bytes={0} sha256={1}" -f (Get-Item $exe).Length, (Get-FileHash $exe).Hash)
 Remove-Item 'T:\work\client__TAG__-build' -Recurse -Force -ErrorAction SilentlyContinue
+# ---- Windows client gate: build + run tests/integration/c126 (project save) against this source with the same toolchain ----
+# 2026-11-25: on the r15 client (579d3509) this test fails 5 cases on Windows (func_save_file returns FALSE) and passes on 3fd158a8.
+# PowerShell turns qmake/make stderr warnings into exceptions under -ErrorActionPreference Stop, so tools run via Start-Process.
+function Run($exe,$argList,$cwd,$tag){ $sp=@{FilePath=$exe;WorkingDirectory=$cwd;NoNewWindow=$true;Wait=$true;PassThru=$true;RedirectStandardOutput="T:\logs\client__TAG__-gate-$tag-out.txt";RedirectStandardError="T:\logs\client__TAG__-gate-$tag-err.txt"}; if($argList){$sp.ArgumentList=$argList}; return (Start-Process @sp).ExitCode }
+L 'GATE_C126'
+$tdir="$src\tests\integration\c126_atomic_project_save_v1"; $gb='T:\work\client__TAG__-gate'
+if(Test-Path $gb){Remove-Item $gb -Recurse -Force}; New-Item $gb -ItemType Directory | Out-Null
+foreach($f in Get-ChildItem "$src\src" -File | Where-Object { $_.Extension -in '.rc','.ico','.manifest' }){ Copy-Item $f.FullName $tdir -Force }   # Xdisplay_V2.pro's RC_FILE resolves relative to the including .pro
+$compat='T:/source-e2e27dd8/windows-packaging/compat/xdisplay-windows-posix-compat.h'
+$x=Run 'C:\Qt\5.15.2\mingw81_64\bin\qmake.exe' "`"$tdir\test_c126_atomic_project_save_v1.pro`" -spec win32-g++ CONFIG+=release QMAKE_CXXFLAGS+=-include QMAKE_CXXFLAGS+=$compat" $gb 'qmake'
+if($x -ne 0){throw "gate qmake $x"}
+$x=Run 'C:\Qt\Tools\mingw810_64\bin\mingw32-make.exe' '-j8 release' $gb 'make'
+if($x -ne 0){throw "gate make $x"}
+$texe=(Get-ChildItem $gb -Recurse -Filter 'test_c126_atomic_project_save_v1.exe' | Select-Object -First 1).FullName
+$env:PATH='T:\work\client__TAG__-compiled;'+$env:PATH; $env:QT_PLUGIN_PATH='C:\Qt\5.15.2\mingw81_64\plugins'; $env:QT_QPA_PLATFORM='offscreen'   # app DLLs from the release tree, Qt5Test + offscreen from the SDK
+$x=Run $texe '' (Split-Path $texe) 'run'
+$totals=(Get-Content "T:\logs\client__TAG__-gate-run-out.txt","T:\logs\client__TAG__-gate-run-err.txt" -ErrorAction SilentlyContinue | Where-Object { $_ -match '^Totals:' } | Select-Object -First 1)
+L ("GATE_C126 exit=$x $totals")
+if($x -ne 0 -or -not $totals -or $totals -notmatch ' 0 failed'){throw "Windows client gate failed: exit=$x $totals"}
+Remove-Item $gb -Recurse -Force -ErrorAction SilentlyContinue
 L 'DONE'
 }catch{L ('FAIL '+$_);exit 1}
