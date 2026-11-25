@@ -1,0 +1,132 @@
+﻿{
+    "stage":  "STAGED_VERIFIED",
+    "at":  "2026-11-25T11:27:06.7681863+08:00",
+    "dest":  "C:\\Users\\Public\\XDisplayAI-014-candidate\\pkg-r16",
+    "files":  [
+                  {
+                      "ok":  true,
+                      "name":  "cached-release-pins.json",
+                      "bytes":  9050
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "Docker Desktop Installer.exe",
+                      "bytes":  628979632
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "input-pins.json",
+                      "bytes":  3274
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "NOT_READY.txt",
+                      "bytes":  225
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "release-status.json",
+                      "bytes":  459
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "VC_redist.x64.exe",
+                      "bytes":  18731856
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "wsl_update_x64.msi",
+                      "bytes":  258990080
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "XDisplayAI-0.1.4-dev.exe",
+                      "bytes":  1073686
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "XDisplayAI-0.1.4-dev.msi",
+                      "bytes":  1549722
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "XDisplayAI-0.1.4-dev.wixpdb",
+                      "bytes":  16927
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp1.cab",
+                      "bytes":  49349651
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp10.cab",
+                      "bytes":  50011619
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp2.cab",
+                      "bytes":  209715200
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp2a.cab",
+                      "bytes":  209715200
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp2b.cab",
+                      "bytes":  209715200
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp2c.cab",
+                      "bytes":  209715200
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp2d.cab",
+                      "bytes":  159122386
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp3.cab",
+                      "bytes":  121380573
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp4.cab",
+                      "bytes":  71796058
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp5.cab",
+                      "bytes":  14140590
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp6.cab",
+                      "bytes":  169865439
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp7.cab",
+                      "bytes":  45248861
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp8.cab",
+                      "bytes":  88612162
+                  },
+                  {
+                      "ok":  true,
+                      "name":  "xdp9.cab",
+                      "bytes":  90430176
+                  }
+              ],
+    "errors":  [
+
+               ],
+    "exeSha256":  "745C0C538226034C9637B35D26BC664E83C55506A878753D42761211DDFB65B2",
+    "completed":  "2026-11-25T11:27:14.9781974+08:00"
+}

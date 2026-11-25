@@ -1,0 +1,9 @@
+{
+    "status":  "pass",
+    "generatedAtUtc":  "2026-11-24T19:58:57.7627407Z",
+    "windowsAcceptance":  "pass",
+    "failures":  [
+
+                 ],
+    "note":  "Source/unit tests are not Windows acceptance. Do not publish Downloads until fresh-offline reboot-resume and old-version preservation actually PASS."
+}
