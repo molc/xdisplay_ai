@@ -147,7 +147,13 @@ try{
  AddSentinel 'C:\ProgramData\XDisplayAI\workspace\backend\.env' 'XDAI_UPGRADE_SENTINEL_BACKEND'
  $before=EnvMaps;$r.beforeConfigKeyNames=@($before.Values|ForEach-Object{$_.Keys}|Sort-Object -Unique)
  $r.projectBefore=ProjectManifest $projectRoots;$r.projectBeforeSig=ManifestSig $r.projectBefore;$r.projectFileCount=$r.projectBefore.Count
- if($native){
+ $baseNative=($native -and $null -ne (Get-Service -Name 'XDisplayAI-Backend' -ErrorAction SilentlyContinue))
+ if($baseNative){
+   # native -> native (baseline r19+): the sentinels go straight into the installed data directory and database
+   [IO.File]::WriteAllText('C:\ProgramData\XDisplayAI\data\xdai-upgrade-sentinel.txt','keep-me')
+   $s2n=NativePsql "INSERT INTO user_prefs (user_id, model_route, risk_threshold, auto_confirm) VALUES ('xdai-upgrade-sentinel','sentinel-route','low',true) ON CONFLICT (user_id) DO UPDATE SET model_route='sentinel-route'; SELECT model_route FROM user_prefs WHERE user_id='xdai-upgrade-sentinel';"
+   $r.nativeUpgradeSentinels=@{baseline='native';dataFile='keep-me';dbRow=$s2n}
+ } elseif($native){
    # Docker -> native: drop a /data sentinel file and a database row into the old stack; the native install must carry both over
    $dkS='C:\Program Files\Docker\Docker\resources\bin\docker.exe'; $hS='npipe:////./pipe/dockerDesktopLinuxEngine'; $prevS=$ErrorActionPreference; $ErrorActionPreference='Continue'
    $appId=@((& $dkS --host $hS ps -q --filter label=com.docker.compose.project=xdisplayai --filter label=com.docker.compose.service=orchestration-app 2>$null)|Where-Object{$_ -match '^[0-9a-f]{12,64}$'}|Select-Object -First 1)
@@ -156,7 +162,7 @@ try{
    $s2=if($pgIdS.Count){(& $dkS --host $hS exec $pgIdS[0] psql -U postgres -d ai_orchestration -t -A -c "INSERT INTO user_prefs (user_id, model_route, risk_threshold, auto_confirm) VALUES ('xdai-upgrade-sentinel','sentinel-route','low',true) ON CONFLICT (user_id) DO UPDATE SET model_route='sentinel-route'; SELECT model_route FROM user_prefs WHERE user_id='xdai-upgrade-sentinel';" 2>&1|Out-String).Trim()}else{'no postgres container'}
    $ErrorActionPreference=$prevS; $r.nativeUpgradeSentinels=@{dataFile=$s1;dbRow=$s2}
  }
- $bb=LocalBackend;$r.baseline013=@{gates=$bb.gates;pgVolume=$bb.pgVolume;appImageId=$bb.appImageId;workspaceRev=$bb.workspaceRev;containers=$bb.containers;prompt=(PromptContract)}
+ $bb=$(if($baseNative){NativeBackend}else{LocalBackend});$r.baseline013=@{gates=$bb.gates;pgVolume=$bb.pgVolume;appImageId=$bb.appImageId;workspaceRev=$bb.workspaceRev;containers=$bb.containers;prompt=(PromptContract)}
  $r.bootBeforeUpgrade=(Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToString('o')
  $bsLenBefore=$(if(Test-Path 'C:\ProgramData\XDisplayAI\logs\bootstrap.log'){([IO.File]::ReadAllText('C:\ProgramData\XDisplayAI\logs\bootstrap.log')).Length}else{0})  # chars, not bytes: the log is UTF-8 with CJK text
  Save 'BASELINE_013_READY'
@@ -171,7 +177,7 @@ try{
  Start-Sleep 5
  $bs=[IO.File]::ReadAllText('C:\ProgramData\XDisplayAI\logs\bootstrap.log'); $newTail=if($bsLenBefore){$bs.Substring([Math]::Min([int]$bsLenBefore,$bs.Length))}else{$bs}
  $r.bootstrapNewLines=@($newTail -split '\r?\n'|Where-Object{$_ -match '\[xdisplayai\]|错误|Exception|error'}|Select-Object -First 80)
- $r.gates.bootstrapRefusedHealthOnlySkip=($newTail -match '不是本包')
+ $r.gates.bootstrapRefusedHealthOnlySkip=(($newTail -match '不是本包') -or ($baseNative -and $newTail -match '安装本机原生后端'))
  $r.gates.bootstrapNoError=(-not ($newTail -match 'Exception|错误：|Error:'))
  $after=EnvMaps;$r.configAfterUpgrade=CompareMaps $before $after
  $r.gates.configLiteralsPreserved=(@($r.configAfterUpgrade|Where-Object{(-not $_.managed) -and (-not $_.present -or -not $_.same)}).Count -eq 0)

@@ -51,9 +51,29 @@ function Remove-NativeServices {
     }
 }
 
+function Get-RegisteredPayloadProductCount {
+    # Payload MSIs under this package's upgrade code; Windows Installer keeps the one being removed registered until it finishes.
+    $upgradeCode = [string](Get-BundleMetadata).bundle.upgradeCodes.msi
+    if ([string]::IsNullOrWhiteSpace($upgradeCode)) { return 1 }
+    $installer = New-Object -ComObject WindowsInstaller.Installer
+    $related = $installer.GetType().InvokeMember('RelatedProducts', 'GetProperty', $null, $installer, @($upgradeCode))
+    return @($related | ForEach-Object { $_ }).Count
+}
+
 if ($UninstallServices) {
     if (Test-NativeRuntimeMode) {
-        Remove-NativeServices
+        if ((Get-RegisteredPayloadProductCount) -gt 1) {
+            # Burn removes the previous bundle after installing the new one. That MSI (REMOVE=ALL, no UPGRADINGPRODUCTCODE)
+            # has just stopped the services the new package started, and runs this script from the new package's files.
+            $nativeRuntime = Get-NativeRuntimeLayout
+            foreach ($name in @($nativeRuntime.PostgresService, $nativeRuntime.EmbeddingService, $nativeRuntime.BackendService)) {
+                Write-Step "另一份安装仍在使用服务 $name，保留并重新启动。"
+                Start-Service -Name $name -ErrorAction SilentlyContinue
+            }
+        }
+        else {
+            Remove-NativeServices
+        }
     }
     return
 }
