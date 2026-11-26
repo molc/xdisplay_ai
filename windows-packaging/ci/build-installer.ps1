@@ -65,9 +65,14 @@ $wslKernelInstallerPath = Join-Path $inputLayout.PrerequisitesRoot $bundleManife
 $productWxsPath = Join-FromRoot 'src/wix/msi/Product.wxs'
 $bundleWxsPath = Join-FromRoot 'src/wix/bundle/Bundle.wxs'
 
+# WiX intermediates (hundreds of MB for the native runtime's ~10k files) go next to the staging tree: running as SYSTEM,
+# wix.exe would otherwise use C:\Windows\SystemTemp regardless of TEMP and starve the small system drive (r18: WIX0103).
+$wixIntermediateRoot = Join-Path $stagingLayout.Root 'wix-intermediate'
+Ensure-Directory -Path $wixIntermediateRoot
 Write-Step '构建 MSI。'
 & wix build `
     -arch x64 `
+    -intermediatefolder (Join-Path $wixIntermediateRoot 'msi') `
     -ext WixToolset.Util.wixext `
     -d ProductName="$($bundleManifest.bundle.name)" `
     -d ProductVersion="$baseVersion" `
@@ -92,6 +97,7 @@ Write-Step "MSI 已生成 $($externalCabFiles.Count) 个外部 CAB。"
 Write-Step '构建 Burn bundle。'
 & wix build `
     -arch x64 `
+    -intermediatefolder (Join-Path $wixIntermediateRoot 'bundle') `
     -ext WixToolset.BootstrapperApplications.wixext `
     -ext WixToolset.Util.wixext `
     -d BundleName="$($bundleManifest.bundle.name)" `
