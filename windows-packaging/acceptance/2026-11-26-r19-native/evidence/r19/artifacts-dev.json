@@ -1,0 +1,104 @@
+[
+    {
+        "relativePath":  "cached-release-pins.json",
+        "sizeBytes":  9050,
+        "sha256":  "8f177ae3cfc61eead3d76638ea54d98346f1acba03f10ac6227c1300814e665b",
+        "sha512":  "42f5b3b183f7f0515da2e7b0871d71670efdcd63dcbe45dd1df3d41a96e85cd05b86f8d81eed40596d875c6c8e387418ac562a93cf517122bf00e89ce3b1e4f7"
+    },
+    {
+        "relativePath":  "input-pins.json",
+        "sizeBytes":  3701,
+        "sha256":  "e0d3c8c2d7dcb67e31aa87e17012400df3d23e924dd209ea810c3e01cf4cb988",
+        "sha512":  "9ab49d7d7a7b0de190119992274d54e90d93655ef5bc289fb84bddf73b8aaad21751907115c6e5fd6eebdd76e1e1f2eb1a57b9eab4b7ae21338264488d51c9f0"
+    },
+    {
+        "relativePath":  "release-status.json",
+        "sizeBytes":  327,
+        "sha256":  "285716c4a7ee2d88ff95d72ac648f211762169f8adb24c9c76b7f6de27def2a8",
+        "sha512":  "363551b739c036a99176ca83e556c2cc1af2f0f7bbd7034e2e7687188383a8ba091322d50a68dc86e965d07cefa88aad4abe72d7b001ba8f62d3f4dad85a0562"
+    },
+    {
+        "relativePath":  "VC_redist.x64.exe",
+        "sizeBytes":  18731856,
+        "sha256":  "843068991daaa1f73ad9f6239bce4d0f6a07a51f18c37ea2a867e9beca71295c",
+        "sha512":  "c42c82cfd5eaa2165b600f6109cb14ff4308cdf4cff656a1375b4a933f1630bfe54c99c4d0fb9ed3bea4dc4e4fdaa3db8e7c58356cca07c2954f4c297757d62d"
+    },
+    {
+        "relativePath":  "XDisplayAI-0.1.4-dev.exe",
+        "sizeBytes":  1072398,
+        "sha256":  "9911b0eb7474e9f18c958dcb7e994edc90e3c587b4d80bb7769e9536f66c35da",
+        "sha512":  "eedc51a9702b688c696cc3e6bda8d0799f5e2995c9fe32fe77f20932c5ff04b9d997f8099801b5892da1c4df8d9fa4309015de65d65e3e99310766aa0ef75b54"
+    },
+    {
+        "relativePath":  "XDisplayAI-0.1.4-dev.msi",
+        "sizeBytes":  4167298,
+        "sha256":  "860f9e0101d67c62673bb37bc8ceefeb0fc638b54ff916866385a98e59837211",
+        "sha512":  "e34a920ca10113806d68a620860d2619c7d551bb4df9d53596c47cbc05edbfebfa407b0ebcffd5bfbe3866941fdead6e260fa9cdca4f5542434891f244a2541e"
+    },
+    {
+        "relativePath":  "XDisplayAI-0.1.4-dev.wixpdb",
+        "sizeBytes":  13652,
+        "sha256":  "6ab9261afb049b826751bed84d3c822657f109eb58e6158984118bb4b6fdf58d",
+        "sha512":  "b7dd966c026694f3980a7b7bda40054885365328a6730e9914658ba559e79794e22386e636cae4d68a0e28d7d05b688312e9a39ab76ad997e7301d6dfe09eaa9"
+    },
+    {
+        "relativePath":  "xdp1.cab",
+        "sizeBytes":  81177923,
+        "sha256":  "513f9b00068f947fcf904fef544ff37cedc38f4c37c5a583ab07ea805b4dcdad",
+        "sha512":  "3a0a5c277855fdae446da74f8e965f327d293d5eb083b17a5393a3e0f2d9d0dfb6250a7dad6f3c576af2a48794ce59ecd974edbf70d00ce6210fdebb295bfab6"
+    },
+    {
+        "relativePath":  "xdp10.cab",
+        "sizeBytes":  50011619,
+        "sha256":  "8fc85ca2459138b672a2068aad13ecc0f8004b2124ac273e90879d6089387d27",
+        "sha512":  "d0a108b8dc24d91cc19746cc73a0ec032b2281843390c07481ec3bbaf2bfa9fe48a02c8c9999ec52b1c31a92fa90d4f533336db219c1eb9df58efe32a2608ed6"
+    },
+    {
+        "relativePath":  "xdp2.cab",
+        "sizeBytes":  68779558,
+        "sha256":  "1085b697535ece1c104db8f5409e91ee863aa2b313572e923f8515d5488e0c85",
+        "sha512":  "5a91015228d6183f2d5bea6f3dbe11aab5d3dcebc4630b69460ea759762490f6cc1d88a7e62324a1c70340c819f3289a01d39bc83712c6d80f4f84742447a168"
+    },
+    {
+        "relativePath":  "xdp3.cab",
+        "sizeBytes":  50819281,
+        "sha256":  "0131ed9e7a86501f2b1e057cacdc5483ce6beaf7e7d610eb8cb0951f76c7eee3",
+        "sha512":  "a3ca38eec67e84b72d6a7c3194e34c1538192347c1bf98fbfc89c55f24c3e93dd9d74a2df9c1aeb14ef641ef9d892843332b4b03f4c9856670c6d9f5f2ca9ad7"
+    },
+    {
+        "relativePath":  "xdp4.cab",
+        "sizeBytes":  74957112,
+        "sha256":  "a9e47b97fd9344e9a3fd9d840165e805aaaffdd251d747e7d2f3c8fed84f2848",
+        "sha512":  "86f018ff13a8efeb89a592ddb604615b93bd781602adb8b70cba1a855102976f3eadf6d532675273cc79d91be682cf17a2586c45129c12cad010e6b9847a92f0"
+    },
+    {
+        "relativePath":  "xdp5.cab",
+        "sizeBytes":  62540852,
+        "sha256":  "1a682b660721c796de49b175ee0afc2be8ce8d729d625eddc6f548a5ff0645ed",
+        "sha512":  "477061e0dac6557bc5b43ea08b12c3db83241c211b6144c3bac0bdad88294ae516e37023a5946fb55b74c7fb77ddebd7555e74bc6a11354f49540c0ff885f1f9"
+    },
+    {
+        "relativePath":  "xdp6.cab",
+        "sizeBytes":  169865439,
+        "sha256":  "5ccc7a93078cbb07a1ca3ea9812ca9ab85f95ade970f08560d36b1f062f83c36",
+        "sha512":  "50f98ec2a498172d5da2fbe217dadf48c667576462b6b35b8b1a2a2cc3c4a8972fe25e92d1a9a2ab1347a18b2e4d076d44d46c5d6f8a8bccd583fae1df5dd9b4"
+    },
+    {
+        "relativePath":  "xdp7.cab",
+        "sizeBytes":  45248861,
+        "sha256":  "56b5562d23fce38d86efdb59a6513a44d99f402ea2d420dc167bd15e581de20b",
+        "sha512":  "e51c997814921285d8b6d839aa528d5460a1c620a169fac026fdec72fc04dfe6723da99425348c9e9d580d5fcebe103b55de5d57d5b364081f9c84ddb4dc46b5"
+    },
+    {
+        "relativePath":  "xdp8.cab",
+        "sizeBytes":  88612162,
+        "sha256":  "a5e53bafff57640fa18947a221fce6d5b8526451ab6ebda9a555f075f32e4153",
+        "sha512":  "0dd9818e856d0bd214cb1884949f15e0c90104e351535f959721124cf0a619278027361b829b5e8a7aece12d881a3873eb9863b7a5802e13dfbcb753c5e9c218"
+    },
+    {
+        "relativePath":  "xdp9.cab",
+        "sizeBytes":  90430176,
+        "sha256":  "8166c34570e13fbf39a0f12c1410725365f5d4c22e3105ebf89413680205c1db",
+        "sha512":  "fb2b2b53e33336d211dafa9c07e749b35c5c7de8f80c7e7bbbce448b61a06b79d21cd2872a9e5bd42068f6aa53a297020cd3cd13d2c1ab6c85a747b62b14ca3a"
+    }
+]
