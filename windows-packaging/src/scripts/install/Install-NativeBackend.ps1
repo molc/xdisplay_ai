@@ -178,14 +178,21 @@ function Export-DockerBackendData {
     $project = (Get-BundleMetadata).runtime.projectName
     if ([string]::IsNullOrWhiteSpace([string]$project)) { $project = 'xdisplayai' }
     $dockerHost = @('--host', 'npipe:////./pipe/dockerDesktopLinuxEngine')
-    $probe = Invoke-NativeTool -FilePath $dockerExe -Arguments ($dockerHost + @('ps', '-a', '--filter', "label=com.docker.compose.project=$project", '--format', '{{.ID}} {{.Label "com.docker.compose.service"}} {{.State}}'))
+    # No Go-template quotes on the command line: Windows PowerShell 5.1 mangles embedded double quotes for native
+    # programs (r17 on .29: the --format template broke, the engine looked unreachable, 18001 stayed with Docker).
+    $probe = Invoke-NativeTool -FilePath $dockerExe -Arguments ($dockerHost + @('ps', '-aq', '--filter', "label=com.docker.compose.project=$project"))
     if ($probe.ExitCode -ne 0) {
         $result.note = 'docker engine not reachable; old stack (if any) left as is'
-        Write-Step '未检测到运行中的 Docker 引擎，跳过旧 Docker 后端数据迁移。'
+        Write-Step ('未连上 Docker 引擎，跳过旧 Docker 后端数据迁移：' + $probe.Text)
         return [pscustomobject]$result
     }
-    $containers = @($probe.Output | Where-Object { $_ -match '^\S+ \S+ \S+$' } | ForEach-Object { $p = $_ -split ' '; [pscustomobject]@{ Id = $p[0]; Service = $p[1]; State = $p[2] } })
-    if ($containers.Count -eq 0) { $result.note = 'no old compose containers'; return [pscustomobject]$result }
+    $ids = @($probe.Output | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^[0-9a-f]{12,64}$' })
+    if ($ids.Count -eq 0) { $result.note = 'no old compose containers'; return [pscustomobject]$result }
+    $inspect = Invoke-NativeTool -FilePath $dockerExe -Arguments ($dockerHost + @('inspect') + $ids)
+    if ($inspect.ExitCode -ne 0) { throw "docker inspect 旧容器失败：$($inspect.Text)" }
+    $containers = @($inspect.Text | ConvertFrom-Json | ForEach-Object {
+        [pscustomobject]@{ Id = [string]$_.Id; Service = [string]$_.Config.Labels.'com.docker.compose.service'; State = [string]$_.State.Status }
+    })
     $result.attempted = $true
     Write-Step "检测到旧 Docker 后端（$($containers.Count) 个容器），迁移数据后移除容器（数据卷保留）。"
     Ensure-Directory -Path $ExportRoot
