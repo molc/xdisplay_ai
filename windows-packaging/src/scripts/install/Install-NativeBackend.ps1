@@ -190,8 +190,10 @@ function Export-DockerBackendData {
     if ($ids.Count -eq 0) { $result.note = 'no old compose containers'; return [pscustomobject]$result }
     $inspect = Invoke-NativeTool -FilePath $dockerExe -Arguments ($dockerHost + @('inspect') + $ids)
     if ($inspect.ExitCode -ne 0) { throw "docker inspect 旧容器失败：$($inspect.Text)" }
-    $containers = @($inspect.Text | ConvertFrom-Json | ForEach-Object {
-        [pscustomobject]@{ Id = [string]$_.Id; Service = [string]$_.Config.Labels.'com.docker.compose.service'; State = [string]$_.State.Status }
+    # PS 5.1 ConvertFrom-Json emits a JSON array as ONE pipeline object; assign first, then enumerate (r18: "1 container")
+    $parsed = $inspect.Text | ConvertFrom-Json
+    $containers = @(foreach ($item in @($parsed)) {
+        [pscustomobject]@{ Id = [string]$item.Id; Service = [string]$item.Config.Labels.'com.docker.compose.service'; State = [string]$item.State.Status }
     })
     $result.attempted = $true
     Write-Step "检测到旧 Docker 后端（$($containers.Count) 个容器），迁移数据后移除容器（数据卷保留）。"
@@ -329,6 +331,10 @@ if (-not (Test-Path -LiteralPath $runtime.DockerMigrationRecord)) {
 
 Initialize-RuntimeEnvironment | Out-Null   # workspace sync (seed -> workspace, .env preserved) + runtime.env
 
+if ($null -ne $export -and $export.containersRemoved -gt 0) {
+    # Docker Desktop releases the published ports a few seconds after the containers are gone
+    for ($i = 0; $i -lt 30 -and -not ((Test-LoopbackTcpPortFree -Port $appPort) -and (Test-LoopbackTcpPortFree -Port (Get-NativeEmbeddingPort))); $i++) { Start-Sleep -Seconds 2 }
+}
 Assert-NativePortFree -Port $appPort -Purpose '应用 API'
 Assert-NativePortFree -Port (Get-NativeEmbeddingPort) -Purpose 'embedding worker'
 $postgresPort = Select-NativePostgresPort -Runtime $runtime
