@@ -51,7 +51,8 @@ function Get-NativeBackendEnvForceEntries {
 
 function Get-NativeBackendEnvDropKeys {
     # store_backend=memory: no Redis on the native runtime.
-    return @('XDISPLAY_AI_REDIS_URL')
+    # TCP_MAXSEG: Windows rejects the socket option (WinError 10042), so every LLM call fails; unset = no clamp.
+    return @('XDISPLAY_AI_REDIS_URL', 'XDISPLAY_AI_TCP_MAXSEG')
 }
 
 function ConvertTo-XmlText {

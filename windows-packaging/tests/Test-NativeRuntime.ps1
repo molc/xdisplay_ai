@@ -32,12 +32,14 @@ Assert-True -Condition ((Get-NativeBackendEnvDropKeys) -contains 'XDISPLAY_AI_RE
 $dockerEnv = [ordered]@{
     XDISPLAY_AI_LLM_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1'
     XDISPLAY_AI_REDIS_URL = 'redis://redis:6379/0'
+    XDISPLAY_AI_TCP_MAXSEG = '1167'
     XDISPLAY_AI_PG_DSN = 'postgresql://postgres:postgres@postgres:5432/ai_orchestration'
     XDISPLAY_AI_LOG_DIR = '/data/logs'
 }
 $merged = Merge-EnvEntries -Defaults $dockerEnv -Existing @{} -ForceEntries $force -DropKeys @(@(Get-RetiredBackendEnvKeys) + @(Get-NativeBackendEnvDropKeys))
 Assert-True -Condition ($merged['XDISPLAY_AI_LLM_BASE_URL'] -eq 'https://dashscope.aliyuncs.com/compatible-mode/v1') -Message 'customer LLM base URL must survive the Docker -> native .env rewrite.'
 Assert-True -Condition (-not $merged.Contains('XDISPLAY_AI_REDIS_URL')) -Message 'REDIS_URL must be gone after the native rewrite.'
+Assert-True -Condition (-not $merged.Contains('XDISPLAY_AI_TCP_MAXSEG')) -Message 'TCP_MAXSEG must be gone on Windows (setsockopt WinError 10042).'
 Assert-True -Condition ($merged['XDISPLAY_AI_PG_DSN'] -like '*@127.0.0.1:55433/*') -Message 'container hostname postgres:5432 must be replaced.'
 Assert-True -Condition ($merged['XDISPLAY_AI_LOG_DIR'] -eq 'C:/ProgramData/XDisplayAI/data/logs') -Message '/data/logs must be replaced.'
 
