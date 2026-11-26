@@ -39,7 +39,7 @@ cmd_package(){
   phase sync_ops sync_ops
   local ROOT; ROOT=$(overlay_root); [ -n "$ROOT" ] || { ROOT=/dev/shm/xdai-overlay; h "mkdir -p $ROOT && cd $ROOT && setsid -f nohup python3 -m http.server 18049 --bind 172.19.103.18 >/dev/null 2>&1 </dev/null"; sleep 1; }
   if [ -z "$BASE" ]; then BASE=$(qgac "(Get-Content 'T:\logs\\$PREV-state.json' -Raw | ConvertFrom-Json).sourceCommit" | tr -d '\r' | grep -E '^[0-9a-f]{40}$' | head -1); fi; [ -n "$BASE" ] || { echo "cannot read builder base commit from $PREV-state.json; pass --base"; exit 2; }; echo "builder tree = $BASE"
-  overlay(){ ops/host/stage-overlay.sh "$RUN" "$BASE" "$STATE/overlay"; h "rm -rf $ROOT/$RUN"; scp -q -r "$STATE/overlay/$RUN" "$HOST:$ROOT/$RUN"; h "cp $OPS/builder/*.ps1 $ROOT/"; }
+  overlay(){ ops/host/stage-overlay.sh "$RUN" "$BASE" "$STATE/overlay-files"; h "rm -rf $ROOT/$RUN"; scp -q -r "$STATE/overlay-files/$RUN" "$HOST:$ROOT/$RUN"; h "cp $OPS/builder/*.ps1 $ROOT/"; }
   build(){ qgac "\$b='http://172.19.103.18:18049'; foreach(\$n in 'Sync-SourceOverlay.ps1','Invoke-NativeBuild.ps1','Get-BuildPhase.ps1','Invoke-DeltaUpload.ps1','Invoke-VerifyPass.ps1','Upload-DistMeta.ps1'){ Invoke-WebRequest -UseBasicParsing \"\$b/\$n\" -OutFile \"T:\logs\\\$n\" }
 Start-Process powershell -WindowStyle Hidden -ArgumentList \"-NoProfile -ExecutionPolicy Bypass -File T:\logs\Sync-SourceOverlay.ps1 -Run $RUN -BaseUrl \$b/$RUN\"; Start-Sleep 15
 Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File T:\logs\Invoke-NativeBuild.ps1 -Run $RUN -SourceCommit $HEAD -Reason \"$REASON\"'; 'kicked'"
