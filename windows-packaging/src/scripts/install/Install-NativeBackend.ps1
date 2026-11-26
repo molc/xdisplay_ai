@@ -237,7 +237,11 @@ function Import-DockerBackendData {
     if (-not [string]::IsNullOrWhiteSpace([string]$Export.databaseDump) -and (Test-Path -LiteralPath $Export.databaseDump)) {
         if ($DatabaseIsNew) {
             try {
-                Invoke-NativePsql -Runtime $Runtime -Port $Port -File $Export.databaseDump | Out-Null
+                # pg_dump >= 15.14 (the Docker image) emits \restrict / \unrestrict meta-commands that psql 15.13 rejects
+                $importPath = [System.IO.Path]::ChangeExtension([string]$Export.databaseDump, '.import.sql')
+                $lines = [System.IO.File]::ReadAllLines([string]$Export.databaseDump, (New-Object System.Text.UTF8Encoding($false)))
+                [System.IO.File]::WriteAllLines($importPath, @($lines | Where-Object { $_ -notmatch '^\\(un)?restrict(\s|$)' }), (New-Object System.Text.UTF8Encoding($false)))
+                Invoke-NativePsql -Runtime $Runtime -Port $Port -File $importPath | Out-Null
                 $result.databaseRestored = $true
             }
             catch { Write-Step "旧数据库数据导入失败，已保留导出文件 $($Export.databaseDump)：$($_.Exception.Message)" }
