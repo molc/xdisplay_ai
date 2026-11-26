@@ -285,6 +285,11 @@ function Get-WorkspaceFingerprintRelativePaths {
     )
 
     $paths = @($RequiredRelativePath)
+    if ([string]::Equals($RequiredRelativePath, 'app\main.py', [System.StringComparison]::OrdinalIgnoreCase)) {
+        # app\main.py alone misses every other backend change: a fix only in app/browser_solver/client_font.py
+        # (r20) left upgraded workspaces on the old source. The snapshot's revision changes with any backend commit.
+        $paths += @('SOURCE_REVISION.txt')
+    }
     if ([string]::Equals($RequiredRelativePath, 'Xdisplay.exe', [System.StringComparison]::OrdinalIgnoreCase)) {
         # The same Xdisplay.exe can ship different runtime data (0.1.4 replaced the font-bloated keyboard
         # templates with the official 2.4.4 ones). Fingerprint the templates too, otherwise an upgrade
@@ -466,15 +471,15 @@ function Get-RetiredBackendEnvKeys {
 }
 
 function Get-ApprovedBackendRevisionPrefix {
-    return '61d37700a'
+    return '5346a96d4'
 }
 
 function Get-ApprovedBackendRevisionFull {
-    return '61d37700ac224e675b2d55ee62acd21c813e15e3'
+    return '5346a96d4927cab39f3ebd37bbacdd73c632dcaa'
 }
 
 function Get-ApprovedBackendTag {
-    return 'prod/s70'
+    return 'pkg/s70-winfont1'
 }
 
 function Get-S63fPackagingGitShaLabelName {
@@ -735,7 +740,7 @@ function ConvertFrom-PromptVersionMap {
 }
 
 function Get-S63fSettingsDefaultPromptVersionTable {
-    # Settings.prompt_versions default of the packaged backend (app/config.py at prod/s70 61d37700a).
+    # Settings.prompt_versions default of the packaged backend (app/config.py at pkg/s70-winfont1 5346a96d4, identical to prod/s70).
     return 'sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.24,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0'
 }
 

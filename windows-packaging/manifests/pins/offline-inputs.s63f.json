@@ -4,11 +4,11 @@
   "backend": {
     "repo": "https://github.com/molc/ai_orchestration",
     "branch": "codex/page-engineering-redesign",
-    "requiredRevisionPrefix": "61d37700a",
-    "requiredRevisionFull": "61d37700ac224e675b2d55ee62acd21c813e15e3",
-    "requiredTag": "prod/s70",
+    "requiredRevisionPrefix": "5346a96d4",
+    "requiredRevisionFull": "5346a96d4927cab39f3ebd37bbacdd73c632dcaa",
+    "requiredTag": "pkg/s70-winfont1",
     "sourceArchiveSha256": "8906618EC0FE86ECE70D61AAFD011B6F5D20E8AA5EB838ABAFA9146D5A63B7CF",
-    "appTree": "prod/s70 61d37700a (production .21 since 2026-11-23 07:33Z); snapshot = git archive of app config data db docker scripts + root files, data/fonts from production (md5-verified), external/xdisplay 0c657ad3",
+    "appTree": "prod/s70 61d37700a + cherry-pick d7999c2e3 (client_font: Windows matches the variable OPPO Sans only by its Regular instance name) = 5346a96d4 (pkg/s70-winfont1, branch pkg/s70-winfont, local in ai-orchestration until the lead pushes it); snapshot = the s70 snapshot with app/browser_solver/client_font.py replaced; sourceArchiveSha256 is the s70 base archive. prod/s70 5346a96d4 (production .21 since 2026-11-23 07:33Z); snapshot = git archive of app config data db docker scripts + root files, data/fonts from production (md5-verified), external/xdisplay 0c657ad3",
     "noDataMigrations": true,
     "migrations": [
       "0001_init.sql",
@@ -61,7 +61,7 @@
       "docker/strict-ocr"
     ],
     "companionTags": [
-      "orches/orchestration-app:s70-61d37700a",
+      "orches/orchestration-app:s70-5346a96d4",
       "orches/orchestration-app:latest"
     ],
     "embeddingPgRedis": "unproven for s63f until inspect of Dockerfile.embedding + scripts/embedding_http_service.py / compose image ids; historical tars in offline-inputs.0.1.4.json are not proof",

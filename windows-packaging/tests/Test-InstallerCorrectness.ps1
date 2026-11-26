@@ -168,6 +168,7 @@ try {
     New-Item -ItemType Directory -Path (Split-Path $destTemplate -Parent) -Force | Out-Null
     [System.IO.File]::WriteAllText($seedTemplate, 'official-2.4.4-template')
     [System.IO.File]::WriteAllText($destTemplate, 'font-bloated-template')
+    Assert-True -Condition (@(Get-WorkspaceFingerprintRelativePaths -RequiredRelativePath 'app\main.py') -contains 'SOURCE_REVISION.txt') -Message 'Backend seed fingerprint must follow the source revision, not only app\main.py (a client_font.py-only fix never reached upgraded workspaces).'
     $fingerprintPaths = @(Get-WorkspaceFingerprintRelativePaths -RequiredRelativePath 'Xdisplay.exe')
     Assert-True -Condition ($fingerprintPaths -contains 'data/keyboard_a/keypage.json') -Message 'Client seed fingerprint must cover the keyboard templates, not only Xdisplay.exe.'
     $templateSeedFp = Get-PathContentFingerprint -Root $seedRoot -RelativePaths $fingerprintPaths
