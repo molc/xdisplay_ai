@@ -120,16 +120,18 @@ ssh -n root@172.19.103.18 'printf x | DISPLAY=:29 xclip -selection clipboard -i 
 5. **检查依赖**：`git diff <旧> <新> -- pyproject.toml uv.lock Dockerfile docker/ db/ scripts/embedding_http_service.py`。有变化就要重做原生运行时套件（`ops/nodocker/`）和/或追加迁移 SQL。
 6. **检查 Windows 兼容**：新增代码里有没有 `fcntl`、`resource`、`os.fork`、`os.killpg`、`preexec_fn`、`signal.SIGKILL`、`/proc`、`/opt`、`/tmp` 等；有就要后端加 Windows 分支，或打包层补兼容。
 
-## 6. 下一次出包（后端 prod/s104 + 客户端 codex/int-6001）前必须处理的四件事
+## 6. 下一次出包（后端 prod/s104 之后 + 客户端 codex/int-6001）前必须处理的事
 
 2026-12-05 评估：后端从 s70 到 s104 共 2261 个提交，依赖、镜像、迁移、embedding 脚本都**没变**，没有新增 Linux 专用调用，原生运行时套件可原样复用。客户端主程序没有新增 Qt 模块或外部进程，Word 修法守卫通过（287 个冻结资源 0 漂移；8 个受保护文件被 AI 功能改过，修法行都在）。客户端集成线注明"配后端 s104"，两边要一起升级。
 
 | # | 问题 | 不处理的后果 | 怎么做 |
 |---|---|---|---|
-| 1 | 客户端 Windows 保存修复（3fd158a8，分支 `fix/windows-project-save-staging`）**不在** `codex/int-6001` 上，集成线 `src/Core/tc_project.cpp` 还是旧写法 | Windows 上每次保存都失败（r15 的老问题；`one-click.sh client` 里的 c126 门会拦住） | 请客户端线 / 总指挥把这个提交合进集成线，或经用户授权 cherry-pick 后再编客户端 |
-| 2 | 后端字体修复（d7999c2e3，分支 `fix/windows-client-font-instance`）**没合进主线**，且 s104 重写了 `app/browser_solver/client_font.py` | Windows 上真实 AI 生成全部失败（`browser_solver.client_font.unavailable`） | 在 s104 上重做：常规字面的 `src` 改成 `local("OPPOSans40"),local("OPPO Sans 4.0 Regular")`；粗体是静态字体（`OPPOSans-Bold`），Windows 能直接匹配，不用改。失败关闭用例要同时屏蔽两个名字。最好让总指挥合进主线，以后不再重做 |
+| 1 | ~~客户端 Windows 保存修复不在集成线上~~ **已解决**：2026-12-05 推进 `codex/int-6001`（`3f1c82c9`） | — | 用 int-6001 `3f1c82c9` 或之后的提交编客户端即可；`one-click.sh client` 里的 c126 门会在 Windows 上复核 |
+| 2 | ~~后端字体修复没合进主线~~ **已解决**：2026-12-05 在主线上重做并推进 `codex/page-engineering-redesign`（`63bc59cdc`） | — | 用包含 `63bc59cdc` 的后端版本即可。prod/s104 本身**不含**它：若必须打 s104，cherry-pick `63bc59cdc` |
 | 3 | s104 新增**必需**的粗体字体 `OPPOSans-Bold.ttf`，`DRAW_JS` 要求所有字面都加载成功 | 缺这个字体时整次生成失败 | `Install-NativeFonts` 加第三项（`OPPOSans-Bold.ttf`，注册名如 `OPPO Sans Bold (TrueType)`）；快照 `data/fonts/` 补这个文件 |
 | 4 | 提示词与配置合同变了：`PAGE_HTML` v22→**v24**，样式表仍 v7（v8 只登记），新增代理 `project_reader:v1.1`；严格线识图改走客户端配置的上游，删除了 `XDISPLAY_AI_STRICT_VISION_UPSTREAM/BASE_URL/API_KEY` | 构建单测和 .29 的 prompt 门不过 | 按 §5 第 3、4 步更新常量、模板、退役键和 .29 门 |
+
+**长期规则（用户 2026-12-05）**：打包时发现 Windows 本地版必须改、且不影响 Linux / macOS 行为的后端或客户端缺陷，直接在后端主线 `codex/page-engineering-redesign` 或客户端集成线 `codex/int-6001` 上修好并推送（TDD、跑受影响的测试、提交信息带来源、只快进推送），不要每次打包再补。会改变 Linux 行为或业务逻辑的，仍交总指挥。
 
 另外两点照旧有效：后端仍会设 `TCP_MAXSEG`，打包层删配置的做法继续需要；`fcntl` / `resource` 仍是原来两处，兼容模块继续覆盖。
 
@@ -155,9 +157,10 @@ ssh -n root@172.19.103.18 'printf x | DISPLAY=:29 xclip -selection clipboard -i 
 | 仓库 | 分支 / 标签 | 内容 |
 |---|---|---|
 | `molc/xdisplay_ai` | `main` | 打包代码、钉、验收记录、本文 |
-| `molc/ai_orchestration` | `fix/windows-client-font-instance`（d7999c2e3） | 字体修复，基于开发主线，待总指挥合并 |
-| 同上 | `pkg/s70-winfont`、标签 `pkg/s70-winfont1`（5346a96d4） | prod/s70 + 字体修复，r21 用的后端 |
-| `molc/xdisplay` | `fix/windows-project-save-staging`（3fd158a8） | Windows 工程保存修复，r16–r21 用的客户端，待合并 |
+| `molc/ai_orchestration` | `codex/page-engineering-redesign` 含 `63bc59cdc` | 字体修复（主线，2026-12-05 起） |
+| 同上 | `pkg/s70-winfont`、标签 `pkg/s70-winfont1`（5346a96d4） | prod/s70 + 字体修复，r21 用的后端；`fix/windows-client-font-instance` 是它的旧开发分支 |
+| `molc/xdisplay` | `codex/int-6001` 含 `3f1c82c9` | Windows 工程保存修复（集成线，2026-12-05 起） |
+| 同上 | `fix/windows-project-save-staging`（3fd158a8） | r16–r21 用的客户端源码 |
 
 打包仓库里与原生运行时相关的主要文件：`src/scripts/common/NativeRuntime.ps1`、`src/scripts/install/Install-NativeBackend.ps1`、`src/scripts/install/Bootstrap-InstalledPayload.ps1`、`src/scripts/uninstall/Remove-XDisplayAI.ps1`、`src/wix/msi/Product.wxs`、`src/wix/bundle/Bundle.wxs`、`ci/stage-payload.ps1`、`ci/CachedRelease.ps1`、`tests/Test-NativeRuntime.ps1`、`ops/nodocker/`、`ops/one-click.sh`、`ops/dot29/templates/`。
 
