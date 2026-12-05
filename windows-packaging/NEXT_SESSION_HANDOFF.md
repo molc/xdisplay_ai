@@ -1,5 +1,8 @@
 # Windows Packaging 交接文档
 
+> **2026-12-05 起从这里开始：`docs/handoffs/2026-12-05-packaging-summary.md`**（原生运行时、一键出包、下一次出包前的待办）。本文以下内容是 Docker 时代的历史记录。
+
+
 > **2026-11-11 补充**：Word 反馈闭环的前提条件与合并注意事项见 `docs/handoffs/2026-11-11-word-feedback-preconditions.md`；日常重打包见 `ops/README.md`。
 更新时间：2026-08-14
 
