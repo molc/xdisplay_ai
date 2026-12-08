@@ -471,15 +471,15 @@ function Get-RetiredBackendEnvKeys {
 }
 
 function Get-ApprovedBackendRevisionPrefix {
-    return '5346a96d4'
+    return 'da2b33cb1'
 }
 
 function Get-ApprovedBackendRevisionFull {
-    return '5346a96d4927cab39f3ebd37bbacdd73c632dcaa'
+    return 'da2b33cb11507c30489069dc7ee897306b4afc4c'
 }
 
 function Get-ApprovedBackendTag {
-    return 'pkg/s70-winfont1'
+    return 'prod/s111'
 }
 
 function Get-S63fPackagingGitShaLabelName {
@@ -582,7 +582,7 @@ function Test-BackendImageMatchesS63fContract {
 }
 
 function Test-BackendPromptContractFromEnvEntries {
-    <# s70 contract: the backend .env must not override behaviour. Prompt versions, PAGE_HTML (v22) and STYLESHEET (v7)
+    <# s70 contract: the backend .env must not override behaviour. Prompt versions, PAGE_HTML (v24) and STYLESHEET (v7)
        come from the backend's code defaults, which equal the production snapshot. A .env still carrying a retired
        behaviour key (e.g. an upgraded 0.1.3 .env with PAGE_HTML v19) is not this package's contract. #>
     param(
@@ -740,8 +740,8 @@ function ConvertFrom-PromptVersionMap {
 }
 
 function Get-S63fSettingsDefaultPromptVersionTable {
-    # Settings.prompt_versions default of the packaged backend (app/config.py at pkg/s70-winfont1 5346a96d4, identical to prod/s70).
-    return 'sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.24,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0'
+    # Settings.prompt_versions default of the packaged backend (app/config.py at prod/s111 da2b33cb1).
+    return 'sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.24,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.5,turn_reader:v1.0'
 }
 
 function Get-S63fAuthorAgentPromptPins {
@@ -758,7 +758,7 @@ function Get-S63fRejectedTruncatedPromptVersionPins {
 }
 
 function Get-S63fBrowserSolverPageHtmlPromptVersion {
-    return 'v22'
+    return 'v24'
 }
 
 function Get-S63fBrowserSolverEngineeringStylesheetContractVersion {

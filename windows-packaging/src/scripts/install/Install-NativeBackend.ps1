@@ -253,10 +253,11 @@ function Import-DockerBackendData {
 
 function Install-NativeFonts {
     param([Parameter(Mandatory = $true)][string]$FontSourceDir)
-    # The browser solver draws pages with local("OPPOSans40") / local("SourceHanSansCN-Regular"): they must be system fonts.
+    # The browser solver draws pages with local("OPPOSans40") / local("OPPOSans-Bold") / local("SourceHanSansCN-Regular"): they must be system fonts.
     $fonts = @(
         @{ File = 'OPPO Sans 4.0.ttf'; Registry = 'OPPO Sans 4.0 (TrueType)' },
-        @{ File = 'SourceHansCN.otf'; Registry = 'Source Han Sans CN Regular (OpenType)' }
+        @{ File = 'SourceHansCN.otf'; Registry = 'Source Han Sans CN Regular (OpenType)' },
+        @{ File = 'OPPOSans-Bold.ttf'; Registry = 'OPPO Sans Bold (TrueType)' }
     )
     $fontsDir = Join-Path $env:WINDIR 'Fonts'
     foreach ($font in $fonts) {

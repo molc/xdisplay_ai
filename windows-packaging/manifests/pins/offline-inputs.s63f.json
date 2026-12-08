@@ -4,11 +4,11 @@
   "backend": {
     "repo": "https://github.com/molc/ai_orchestration",
     "branch": "codex/page-engineering-redesign",
-    "requiredRevisionPrefix": "5346a96d4",
-    "requiredRevisionFull": "5346a96d4927cab39f3ebd37bbacdd73c632dcaa",
-    "requiredTag": "pkg/s70-winfont1",
+    "requiredRevisionPrefix": "da2b33cb1",
+    "requiredRevisionFull": "da2b33cb11507c30489069dc7ee897306b4afc4c",
+    "requiredTag": "prod/s111",
     "sourceArchiveSha256": "8906618EC0FE86ECE70D61AAFD011B6F5D20E8AA5EB838ABAFA9146D5A63B7CF",
-    "appTree": "prod/s70 61d37700a + cherry-pick d7999c2e3 (client_font: Windows matches the variable OPPO Sans only by its Regular instance name) = 5346a96d4 (pkg/s70-winfont1, branch pkg/s70-winfont, local in ai-orchestration until the lead pushes it); snapshot = the s70 snapshot with app/browser_solver/client_font.py replaced; sourceArchiveSha256 is the s70 base archive. prod/s70 5346a96d4 (production .21 since 2026-11-23 07:33Z); snapshot = git archive of app config data db docker scripts + root files, data/fonts from production (md5-verified), external/xdisplay 0c657ad3",
+    "appTree": "prod/s111 da2b33cb1 (contains the Windows client-font fix 63bc59cdc); snapshot = git archive of app config data db docker scripts + root files, data/fonts = OPPO Sans 4.0.ttf + SourceHansCN.otf + OPPOSans-Bold.ttf byte-identical to the client res/, external/xdisplay 0c657ad3 unchanged; pyproject/uv.lock/Dockerfile/docker/db identical to s70, so the native runtime kit is reused; sourceArchiveSha256 is the s70 base archive (informational).",
     "noDataMigrations": true,
     "migrations": [
       "0001_init.sql",
@@ -61,7 +61,7 @@
       "docker/strict-ocr"
     ],
     "companionTags": [
-      "orches/orchestration-app:s70-5346a96d4",
+      "orches/orchestration-app:s111-da2b33cb1",
       "orches/orchestration-app:latest"
     ],
     "embeddingPgRedis": "unproven for s63f until inspect of Dockerfile.embedding + scripts/embedding_http_service.py / compose image ids; historical tars in offline-inputs.0.1.4.json are not proof",
@@ -77,7 +77,7 @@
     },
     "appImageOrigin": "orches/orchestration-app:5caa2e58c as run in production since s67 (Dockerfile + strict-ocr model layer), docker save from .21, plus a label-only layer (git-sha / tag / runtime-fingerprint)",
     "runtimeFingerprint": "f200c24ce929e600a8a5891466f43d1af0c2b7de96c0998998c541d1cc56752e",
-    "behaviourPins": "code defaults = config/production_behaviour.env.snapshot (24-869): PAGE_HTML v22, STYLESHEET v7, sketch vision 90 s, prompt table below; the backend .env carries no behaviour override"
+    "behaviourPins": "code defaults = config/production_behaviour.env.snapshot (24-869): PAGE_HTML v24, STYLESHEET v7, sketch vision 90 s, prompt table below; the backend .env carries no behaviour override"
   },
   "client": {
     "policy": "source-build-of-merged-line",
@@ -99,9 +99,9 @@
     "builderPath": "P:\\converter-fix-10b7\\bin",
     "note": "c-181 converter white-window lineage retained as Word-fix superset; not c180 mail bytes."
   },
-  "promptPins": "sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.24,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0",
+  "promptPins": "sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.24,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.5,turn_reader:v1.0",
   "authorAgentPromptPins": "intent_extractor:v2.24,read_display_declarer:v1.15,write_action_declarer:v1.10,write_action_declarer_link:v1.10,sketch_interpreter:v4.0",
-  "browserSolverPageHtmlPromptVersion": "v22",
+  "browserSolverPageHtmlPromptVersion": "v24",
   "browserSolverEngineeringStylesheetContractVersion": "v7",
   "rejectedTruncatedPromptPins": "intent_extractor:v2.24,PAGE_HTML:v19,read_display_declarer:v1.15,write_action_declarer:v1.10,write_action_declarer_link:v1.8,sketch_interpreter:v4.0,STYLESHEET:v6",
   "promptPinNote": "s70: these are the backend code defaults, recorded for audit only; the installer writes none of them into .env and removes old overrides (retiredEnvKeys).",

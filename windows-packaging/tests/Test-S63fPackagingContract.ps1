@@ -25,16 +25,16 @@ foreach ($retiredKey in @(Get-RetiredBackendEnvKeys)) {
     Assert-True -Condition ($tmpl -notmatch ('(?m)^' + [regex]::Escape($retiredKey) + '=')) -Message "Seed backend.env must not override behaviour key $retiredKey; s70 behaviour comes from the code defaults (24-869)."
 }
 Assert-True -Condition ($tmpl -match '(?m)^XDISPLAY_AI_STRICT_DESIGN_ASSEMBLY_BINDING_ENABLED=true\s*$') -Message 'Seed backend.env must enable strict design assembly binding like production.'
-Assert-True -Condition ($tmpl -match '(?m)^XDISPLAY_AI_STRICT_VISION_UPSTREAM=bailian\s*$') -Message 'Seed backend.env must route strict vision to bailian like production.'
+Assert-True -Condition ($tmpl -notmatch '(?m)^XDISPLAY_AI_STRICT_VISION_') -Message 'Strict vision runs on the client-configured upstream since s111 (30-383); the seed must not carry XDISPLAY_AI_STRICT_VISION_*.'
 Assert-True -Condition ((Get-RetiredBackendEnvKeys) -contains 'XDISPLAY_AI_BROWSER_SOLVER_PAGE_HTML_PROMPT_VERSION') -Message 'PAGE_HTML override must be retired (v19 is not a valid s70 value).'
 $truncatedProblems = @(Get-PromptVersionTableStartupProblems -EffectiveTable (Get-S63fRejectedTruncatedPromptVersionPins) -DefaultTable (Get-S63fSettingsDefaultPromptVersionTable))
 Assert-True -Condition ($truncatedProblems.Count -ge 12) -Message 'The a62 crash table must still fail registry-shape checks (missing 26 agents plus PAGE_HTML/STYLESHEET aliases).'
 Assert-True -Condition (($truncatedProblems -join ' ') -match 'PAGE_HTML') -Message 'Registry-shape checks must reject PAGE_HTML as a non-directory agent alias.'
 Assert-True -Condition (($truncatedProblems -join ' ') -match 'STYLESHEET') -Message 'Registry-shape checks must reject STYLESHEET as a non-directory agent alias.'
 
-Assert-True -Condition ((Get-ApprovedBackendRevisionPrefix) -eq '5346a96d4') -Message 'Approved backend tip is dd6ab3d50 / prod/s70, not HEAD.'
-Assert-True -Condition ((Get-ApprovedBackendRevisionFull) -eq '5346a96d4927cab39f3ebd37bbacdd73c632dcaa') -Message 'Approved backend full revision is 5346a96d4927cab39f3ebd37bbacdd73c632dcaa.'
-Assert-True -Condition ((Get-ApprovedBackendTag) -eq 'pkg/s70-winfont1') -Message 'Approved backend tag must be pkg/s70-winfont1 (prod/s70 + Windows client-font fix).'
+Assert-True -Condition ((Get-ApprovedBackendRevisionPrefix) -eq 'da2b33cb1') -Message 'Approved backend tip is prod/s111 da2b33cb1, not HEAD.'
+Assert-True -Condition ((Get-ApprovedBackendRevisionFull) -eq 'da2b33cb11507c30489069dc7ee897306b4afc4c') -Message 'Approved backend full revision is da2b33cb11507c30489069dc7ee897306b4afc4c.'
+Assert-True -Condition ((Get-ApprovedBackendTag) -eq 'prod/s111') -Message 'Approved backend tag must be prod/s111 (contains the Windows client-font fix 63bc59cdc).'
 Assert-True -Condition ((Get-ApprovedXdisplaySubmoduleCommit) -eq '0c657ad3eac7ece814206bd40fea807ec6568f81') -Message 'xd_render_cli submodule source is 0c657ad3; Linux ELF is built in qt_builder.'
 Assert-True -Condition ((Get-S63fPlaywrightVersion) -eq '1.56.0') -Message 's63f runtime image pins playwright 1.56.0.'
 Assert-True -Condition ((Get-S63fChromiumRevision) -eq '1194') -Message 's63f runtime image pins Chromium 1194.'
@@ -80,11 +80,11 @@ finally {
 $pinPath = Join-Path $PackagingRoot 'manifests\pins\offline-inputs.s63f.json'
 Assert-True -Condition (Test-Path -LiteralPath $pinPath) -Message 's63f pin manifest is missing.'
 $pins = Get-Content -LiteralPath $pinPath -Raw | ConvertFrom-Json
-Assert-True -Condition ($pins.backend.requiredRevisionPrefix -eq '5346a96d4') -Message 's63f pin manifest must require dd6ab3d50, not HEAD.'
+Assert-True -Condition ($pins.backend.requiredRevisionPrefix -eq 'da2b33cb1') -Message 's63f pin manifest must require dd6ab3d50, not HEAD.'
 Assert-True -Condition ($pins.backend.forbiddenAppImageSha256 -eq '514ACD60DF0D7D6FAB00684116F9F863A6A58F161A4C9BAF73CFAD76E0B83A24') -Message 's63f pin manifest must forbid the previous app tar hash.'
 Assert-True -Condition ($pins.promptPins -eq (Get-S63fRegisteredPromptVersionTable)) -Message 's63f pin manifest promptPins must be the full registered-agent table, not the truncated author-card replacement.'
 Assert-True -Condition ($pins.rejectedTruncatedPromptPins -eq (Get-S63fRejectedTruncatedPromptVersionPins)) -Message 's63f pin manifest must record the a62 crash table as rejected.'
-Assert-True -Condition ($pins.browserSolverPageHtmlPromptVersion -eq 'v22') -Message 's63f pin manifest must pin PAGE_HTML on the browser-solver Settings field.'
+Assert-True -Condition ($pins.browserSolverPageHtmlPromptVersion -eq 'v24') -Message 's63f pin manifest must pin PAGE_HTML on the browser-solver Settings field.'
 Assert-True -Condition ($pins.browserSolverEngineeringStylesheetContractVersion -eq 'v7') -Message 's63f pin manifest must pin STYLESHEET on the engineering stylesheet Settings field.'
 Assert-True -Condition ($pins.client.notAuthorC180MailBytes -eq $true) -Message 'Client pins must be recorded as Word-fix supersets, not literal c180 mail bytes.'
 Assert-True -Condition ($pins.client.sha256 -eq (Get-PinnedCatalogwriteClientSha256)) -Message 'Word-fix catalogwrite client SHA must be retained.'
@@ -190,12 +190,12 @@ try {
         Assert-ExistingBackendInputs -InputsRoot $testRoot -PinManifestPath $pinPath | Out-Null
     }
     catch {
-        $wrongRevRejected = $_.Exception.Message -match '5346a96d4'
+        $wrongRevRejected = $_.Exception.Message -match 'da2b33cb1'
     }
     Assert-True -Condition $wrongRevRejected -Message 'SOURCE_REVISION that is not dd6ab3d50 must be rejected (no HEAD, no stale snapshot).'
 
-    [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_REVISION.txt'), "5346a96d4927cab39f3ebd37bbacdd73c632dcaa`n")
-    [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_TAG.txt'), "pkg/s70-winfont1`n")
+    [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_REVISION.txt'), "da2b33cb11507c30489069dc7ee897306b4afc4c`n")
+    [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_TAG.txt'), "prod/s111`n")
     [System.IO.File]::WriteAllText(
         (Join-Path $testRoot 'backend\source\SOURCE_SUBMODULE.txt'),
         "commit=0c657ad3eac7ece814206bd40fea807ec6568f81`n"
@@ -235,11 +235,11 @@ try {
     $fingerprint = Get-SourceContentFingerprint -Root $sourceRoot -RelativePaths @(Get-OrchestrationAppRuntimeFingerprintPaths)
     $inspectObject = [pscustomobject]@{
         Id = 'sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
-        RepoTags = @('orches/orchestration-app:s70-5346a96d4', 'orches/orchestration-app:latest')
+        RepoTags = @('orches/orchestration-app:s111-da2b33cb1', 'orches/orchestration-app:latest')
         Config = [pscustomobject]@{
             Labels = [pscustomobject]@{
-                'xdisplayai.packaging.git-sha' = '5346a96d4927cab39f3ebd37bbacdd73c632dcaa'
-                'xdisplayai.packaging.tag' = 'pkg/s70-winfont1'
+                'xdisplayai.packaging.git-sha' = 'da2b33cb11507c30489069dc7ee897306b4afc4c'
+                'xdisplayai.packaging.tag' = 'prod/s111'
                 'xdisplayai.packaging.runtime-fingerprint' = $fingerprint
             }
         }

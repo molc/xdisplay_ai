@@ -5,6 +5,7 @@ $r+='revision='+([IO.File]::ReadAllText("$ws\SOURCE_REVISION.txt")).Trim()
 $r+='fontFallbackPresent='+[bool](Select-String -LiteralPath "$ws\app\browser_solver\client_font.py" -Pattern 'CLIENT_INSTANCE_FACE = "OPPO Sans 4.0 Regular"' -Quiet)
 $r+='tcpMaxsegInEnv='+[bool](Select-String -LiteralPath "$ws\.env" -Pattern '^XDISPLAY_AI_TCP_MAXSEG' -Quiet)
 $r+='fontRegistryValue='+(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts').'OPPO Sans 4.0 (TrueType)'
+$r+='boldFontRegistryValue='+(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts').'OPPO Sans Bold (TrueType)'
 $log=Get-Content 'C:\ProgramData\XDisplayAI\logs\services\XDisplayAI-Backend.err.log' -Encoding UTF8 -Tail 4000
 $r+='clientFontUnavailable='+@($log | Select-String 'client_font.unavailable').Count
 $r+='winerror10042='+@($log | Select-String '10042').Count
