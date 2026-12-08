@@ -471,15 +471,15 @@ function Get-RetiredBackendEnvKeys {
 }
 
 function Get-ApprovedBackendRevisionPrefix {
-    return 'da2b33cb1'
+    return '1d64d603a'
 }
 
 function Get-ApprovedBackendRevisionFull {
-    return 'da2b33cb11507c30489069dc7ee897306b4afc4c'
+    return '1d64d603a979083bc016604d281e4f631c324b34'
 }
 
 function Get-ApprovedBackendTag {
-    return 'prod/s111'
+    return 'prod/s115'
 }
 
 function Get-S63fPackagingGitShaLabelName {
@@ -740,8 +740,8 @@ function ConvertFrom-PromptVersionMap {
 }
 
 function Get-S63fSettingsDefaultPromptVersionTable {
-    # Settings.prompt_versions default of the packaged backend (app/config.py at prod/s111 da2b33cb1).
-    return 'sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.24,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.5,turn_reader:v1.0'
+    # Settings.prompt_versions default of the packaged backend (app/config.py at prod/s111 1d64d603a).
+    return 'sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.24,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.5,turn_reader:v1.3,behavior_reader:v1.0,strict_designation_reader:v1.0,attachment_reader:v1.1,page_edit_reader:v1.1,edit_part_reader:v1.0'
 }
 
 function Get-S63fAuthorAgentPromptPins {
