@@ -150,6 +150,7 @@ ssh -n root@172.19.103.18 'printf x | DISPLAY=:29 xclip -selection clipboard -i 
 | 内嵌 Python 的 `._pth` 让 `python -c` 不认当前目录 | 探测脚本里 `sys.path.insert(0, '.')` |
 | Docker 版 pg_dump ≥ 15.14 写 `\restrict`，psql 15.13 不认 | 导入前去掉这两行 |
 | macOS tar 带 `._*` 文件 | 套件用 python tarfile 打包 |
+| builder 上 Docker Desktop 常驻一个月泄漏约 25 GB 提交内存，C 盘只剩约 2.5 GB、页面文件长不了，编客户端时 cc1plus 报 `out of memory` 或读系统头文件报 `Invalid argument`（2026-12-08） | 原生模式打包不用 Docker：停掉 builder 上的 Docker Desktop 和 `com.docker.service`（服务已是手动启动）。编客户端前用 `Get-CimInstance Win32_OperatingSystem` 看 `FreeVirtualMemory`，低于约 8 GB 就先查谁占着 |
 | .29 测试脚本原本只假设 Docker 基线 | `Upgrade.ps1.tmpl` 已支持原生基线；`XDISPLAY_AI_TCP_MAXSEG` 已列为托管键 |
 
 ## 8. 代码与分支在哪

@@ -101,5 +101,29 @@ foreach ($shim in 'fcntl.py', 'resource.py') {
     Assert-True -Condition (Test-Path -LiteralPath (Join-Path $PackagingRoot "src\runtime-native\compat\$shim")) -Message "compat module $shim must be versioned in the packaging repo."
 }
 
+# Backend hot update (Update-BackendSource.ps1 on the native runtime): only a pure source change may skip the installer.
+$hotRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('xdai-hot-' + [guid]::NewGuid().ToString('N'))
+try {
+    $new = Join-Path $hotRoot 'new'; $current = Join-Path $hotRoot 'current'; $migrations = Join-Path $hotRoot 'migrations'; $fonts = Join-Path $hotRoot 'fonts'
+    foreach ($dir in @("$new\db\migrations", "$new\data\fonts", $current, $migrations, $fonts)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    foreach ($root in @($new, $current)) { Set-Content -LiteralPath "$root\pyproject.toml" -Value 'deps-a'; Set-Content -LiteralPath "$root\uv.lock" -Value 'lock-a' }
+    Set-Content -LiteralPath "$new\db\migrations\0001_init.sql" -Value 'select 1;'; Set-Content -LiteralPath "$migrations\0001_init.sql" -Value 'select 1;'
+    Set-Content -LiteralPath "$new\data\fonts\Face.ttf" -Value 'font-bytes'; Copy-Item -LiteralPath "$new\data\fonts\Face.ttf" -Destination "$fonts\Face.ttf"
+    $call = @{ NewSource = $new; CurrentSource = $current; InstalledMigrationsDir = $migrations; SystemFontsDir = $fonts }
+    Assert-True -Condition (@(Get-BackendHotUpdateBlockers @call).Count -eq 0) -Message 'a pure source change must be hot-updatable.'
+    Set-Content -LiteralPath "$new\uv.lock" -Value 'lock-b'
+    Assert-True -Condition ((@(Get-BackendHotUpdateBlockers @call) -join ' ') -match 'uv\.lock') -Message 'changed Python dependencies must need the full package.'
+    Set-Content -LiteralPath "$new\uv.lock" -Value 'lock-a'
+    Set-Content -LiteralPath "$new\db\migrations\0004_new.sql" -Value 'select 4;'
+    Assert-True -Condition ((@(Get-BackendHotUpdateBlockers @call) -join ' ') -match '0004_new\.sql') -Message 'a new SQL migration must need the full package.'
+    Remove-Item -LiteralPath "$new\db\migrations\0004_new.sql"
+    Set-Content -LiteralPath "$new\data\fonts\Bold.ttf" -Value 'bold-bytes'
+    $fontBlockers = @(Get-BackendHotUpdateBlockers @call)
+    Assert-True -Condition ($fontBlockers.Count -eq 1 -and $fontBlockers[0] -match 'Bold\.ttf') -Message 'a font that is not a system font yet must need the full package.'
+}
+finally {
+    Remove-Item -LiteralPath $hotRoot -Recurse -Force -ErrorAction SilentlyContinue
+}
+
 Write-Host 'PASS: Test-NativeRuntime.ps1'
 exit 0

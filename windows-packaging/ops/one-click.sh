@@ -2,6 +2,8 @@
 # 一键打包（控制端 Mac 上运行）。阶段标记写在 ~/.xdai-oneclick/<run>/，中断后重跑同一条命令从断点继续。
 #   ops/one-click.sh client  <tag> <source.tar.gz>                      在 builder 上编 Xdisplay.exe，放进 inputs，打印 SHA/bytes
 #   ops/one-click.sh package <run> --prev <rN> [--base <commit>] [--reason "..."] [--baseline <id>] [--no-word] [--deliver-only]
+#   ops/one-click.sh backend <rev>                                       换后端：做快照→传到 builder 换掉 inputs\backend\source（旧的备份到 T:\backup）→ 改钉（版本、标签、prompt 合同）
+#   ops/one-click.sh backend-update <rev>                                只做热更新包 ~/Downloads/XDisplayAI-backend-<rev>.zip（装好的机器上 Update-BackendSource.ps1 -SourcePath <zip>）
 #       --baseline <id>: 场景二先装哪个包再升级。013（默认）= 客户的 0.1.3；其它 = .29 上 pkg-<id> 里的 0.1.4 包
 #                        （id 是以前的 run，如 r15，或 s63f = 2026-11-11 交付的 r12），其 SHA 取自宿主机 /dev/shm/xdai-deliver-<id> 或 xdai-pkg-<id>
 set -euo pipefail
@@ -77,4 +79,27 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile -NonInter
   phase wipe wipe; phase fresh fresh; phase steady_after_fresh steady after-fresh; [ "$WORD" = 1 ] && phase word word
   phase release release; phase deliver deliver; echo "ALL_DONE $RUN"; }
 
-case "${1:-}" in client) shift; cmd_client "$@";; package) shift; cmd_package "$@";; *) sed -n 2,6p "$0"; exit 2;; esac
+cmd_backend(){ # backend <rev>: new backend source on the builder + pins; then review `git diff`, commit, ops/one-click.sh package rN
+  local REV="$1" SNAP ROOT TAG; [ -n "$REV" ] || { echo "usage: backend <rev>"; exit 2; }
+  TAG=$(git -C ~/Documents/tricolor_work/ai-orchestration-page-engineering-unified tag --points-at "$REV" | grep '^prod/' | tail -1); TAG=${TAG:-$REV}
+  SNAP=$(mktemp -d)/backend-source.tar.gz; python3 -I ops/host/backend-snapshot.py make --rev "$REV" --out "$SNAP" || exit 1
+  sync_ops; ROOT=$(overlay_root); [ -n "$ROOT" ] || { echo "no overlay server on 18049"; exit 2; }
+  scp -q "$SNAP" "$HOST:$ROOT/backend-source.tar.gz"
+  qgac "\$ErrorActionPreference='Stop'; \$base='T:\source-e2e27dd8\windows-packaging\inputs\backend'; \$old=\"\$base\source\"; \$new=\"\$base\source.next\"; \$tgz='T:\xfer\backend-source.tar.gz'
+New-Item -ItemType Directory -Force T:\xfer,T:\backup | Out-Null; & curl.exe --noproxy '*' -fsSL -o \$tgz 'http://172.19.103.18:18049/backend-source.tar.gz'
+if (Test-Path \$new) { Remove-Item \$new -Recurse -Force }; New-Item -ItemType Directory \$new | Out-Null; & tar.exe -xzf \$tgz -C \$new; if (\$LASTEXITCODE) { throw 'extract failed' }
+Copy-Item \"\$old\external\" \"\$new\external\" -Recurse -Force   # submodule tree (xd_render_cli sources) carried over; git archive does not include it
+Copy-Item \"\$new\db\migrations\*.sql\" \"\$base\migrations\" -Force   # migrations are additive; the installer skips applied ones
+\$bk='T:\backup\backend-source-' + ([IO.File]::ReadAllText(\"\$old\SOURCE_REVISION.txt\")).Trim().Substring(0,9); if (Test-Path \$bk) { Remove-Item \$bk -Recurse -Force }
+Move-Item \$old \$bk; Move-Item \$new \$old; 'BUILDER_BACKEND ' + ([IO.File]::ReadAllText(\"\$old\SOURCE_REVISION.txt\")).Trim() + ' files=' + (Get-ChildItem \$old -Recurse -File).Count + ' old->' + \$bk"
+  python3 -I ops/host/backend-snapshot.py pin --rev "$REV" --tag "$TAG"
+  echo "next: review git diff (and every NEEDS A PERSON line), commit, then ops/one-click.sh package rN --prev <last run> --baseline <last delivered>"; }
+
+cmd_backend_update(){ # backend-update <rev>: hot-update zip only
+  local REV="$1" OUT; [ -n "$REV" ] || { echo "usage: backend-update <rev>"; exit 2; }
+  OUT=~/Downloads/XDisplayAI-backend-$(echo "$REV" | tr '/' '-').zip
+  python3 -I ops/host/backend-snapshot.py make --rev "$REV" --out "$OUT" || exit 1
+  echo "on an installed machine (admin): powershell -ExecutionPolicy Bypass -File \"C:\\Program Files\\XDisplayAI\\scripts\\update\\Update-BackendSource.ps1\" -SourcePath <path to the zip>"
+  echo "it refuses (and says why) when the change needs a full package: new Python dependencies, a new migration, a new font"; }
+
+case "${1:-}" in client) shift; cmd_client "$@";; package) shift; cmd_package "$@";; backend) shift; cmd_backend "$@";; backend-update) shift; cmd_backend_update "$@";; *) sed -n 2,6p "$0"; exit 2;; esac

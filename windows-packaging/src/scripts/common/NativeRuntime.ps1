@@ -154,6 +154,37 @@ function Test-NativeBackendSkipAllowed {
     }
 }
 
+function Get-BackendHotUpdateBlockers {
+    # Swapping the backend source and restarting the services is enough unless the change needs the installer:
+    # different Python dependencies, a new SQL migration, or a font the browser solver needs as a system font.
+    param(
+        [Parameter(Mandatory = $true)][string]$NewSource,
+        [Parameter(Mandatory = $true)][string]$CurrentSource,
+        [Parameter(Mandatory = $true)][string]$InstalledMigrationsDir,
+        [Parameter(Mandatory = $true)][string]$SystemFontsDir
+    )
+
+    $reasons = New-Object System.Collections.Generic.List[string]
+    foreach ($file in @('pyproject.toml', 'uv.lock')) {
+        $hashes = foreach ($root in @($NewSource, $CurrentSource)) {
+            $path = Join-Path $root $file
+            if (Test-Path -LiteralPath $path -PathType Leaf) { (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash } else { 'missing' }
+        }
+        if ($hashes[0] -ne $hashes[1]) { $reasons.Add("$file 变了（Python 依赖可能变化）") }
+    }
+    $installed = @(Get-ChildItem -LiteralPath $InstalledMigrationsDir -Filter '*.sql' -File -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+    foreach ($migration in @(Get-ChildItem -LiteralPath (Join-Path $NewSource 'db\migrations') -Filter '*.sql' -File -ErrorAction SilentlyContinue)) {
+        if ($installed -notcontains $migration.Name) { $reasons.Add("新的数据库迁移 $($migration.Name)") }
+    }
+    foreach ($font in @(Get-ChildItem -LiteralPath (Join-Path $NewSource 'data\fonts') -File -ErrorAction SilentlyContinue | Where-Object { @('.ttf', '.otf') -contains $_.Extension.ToLowerInvariant() })) {
+        $system = Join-Path $SystemFontsDir $font.Name
+        if (-not (Test-Path -LiteralPath $system -PathType Leaf) -or (Get-Item -LiteralPath $system).Length -ne $font.Length) {
+            $reasons.Add("字体 $($font.Name) 还不是系统字体或已变化")
+        }
+    }
+    return $reasons.ToArray()
+}
+
 # ---- system helpers -------------------------------------------------------------------------------------------
 
 function Get-PackageRuntimeMode {
