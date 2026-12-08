@@ -85,12 +85,12 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 783930134,
-    "sha256": "42A26297B8D0095967F109AF52644E3EE4189C3DAAA0D5F247EA9FE248622003",
+    "bytes": 814721503,
+    "sha256": "A870816A4F1C99836526767FCDCE2AF14CFD5E7A64434AD3BC91AB4084D6AEE4",
     "builderPath": "T:\\work\\client3fd158a8-compiled",
-    "gitTip": "3fd158a8",
-    "note": "Windows build of xdisplay 3fd158a8 = orch/int-6001-s67 579d3509 + sketch preview file-URL fix (a1d4a7f5) + Windows project-save staging fix (QTemporaryFile holder released before QSaveFile, same class as c-183; r15 client could not save any project). client/c-185 Word fixes and client/c-184 resources are ancestors. Qt runtime and all other files identical to the r14 frozen tree.",
-    "gitBranch": "fix/windows-project-save-staging"
+    "gitTip": "86f0afc2",
+    "note": "int-6001 86f0afc2: Windows save fix 3f1c82c9 + c-407 getloadavg Windows guard; pairs with backend prod/s111",
+    "gitBranch": "codex/int-6001"
   },
   "converter": {
     "displayName": "Converter.exe",
