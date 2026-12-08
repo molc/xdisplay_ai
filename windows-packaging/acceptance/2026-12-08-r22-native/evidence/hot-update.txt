@@ -1,0 +1,18 @@
+﻿before=da2b33cb11507c30489069dc7ee897306b4afc4c
+exit=0 seconds=22
+after=fd7c0db9592263721059a1260f9011a37baa8629
+record={
+    "from":  "da2b33cb11507c30489069dc7ee897306b4afc4c",
+    "to":  "fd7c0db9592263721059a1260f9011a37baa8629",
+    "source":  "C:\\Users\\admin\\AppData\\Local\\Temp\\xdai-backend-update-f81735b3e8394a1996d97be107209716",
+    "updatedAtUtc":  "2026-12-08T10:20:04.1898376Z"
+}
+
+services=XDisplayAI-Backend=Running,XDisplayAI-Embedding=Running,XDisplayAI-PostgreSQL=Running
+--- log tail
+[xdisplayai] 停止后端与 embedding 服务（数据库保持运行）。
+[xdisplayai] 同步后端源码：C:\Users\admin\AppData\Local\Temp\xdai-backend-update-f81735b3e8394a1996d97be107209716 -> C:\ProgramData\XDisplayAI\workspace\backend
+[xdisplayai] 启动 embedding 与后端服务。
+[xdisplayai] 等待本机 127.0.0.1:18001 健康检查 (1/60) timeoutSec=300 lastError=无法连接到远程服务器
+[xdisplayai] 等待本机 127.0.0.1:18001 健康检查 (2/60) timeoutSec=293 lastError=无法连接到远程服务器
+[xdisplayai] 后端源码已热更新：da2b33cb11507c30489069dc7ee897306b4afc4c -> fd7c0db9592263721059a1260f9011a37baa8629（下次安装新包时以包内源码为准）。

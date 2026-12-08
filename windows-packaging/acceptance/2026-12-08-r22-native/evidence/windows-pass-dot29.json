@@ -1,0 +1,34 @@
+{
+  "generatedAtUtc": "2026-12-08T10:00:27.779586Z",
+  "machine": "DESKTOP-LLRKFC6 = 172.19.103.29, Dell Vostro 3890, Windows 11 IoT Enterprise LTSC 26100 (physical)",
+  "candidate": {
+    "bundle": "XDisplayAI-0.1.4-dev.exe",
+    "bundleSha256": "381957dbd767fab71b2b4f18b858e93f0c343987b2049b7de819cd3872b53bc9",
+    "packagingCommit": "51816d26 (native runtime: embedded Python + portable PostgreSQL/pgvector + Windows services, no Docker/WSL)"
+  },
+  "freshOfflineRebootResume": {
+    "status": "pass",
+    "localBackend": true,
+    "appPort": 18001,
+    "origin": "local",
+    "note": "Fresh install after full wipe of product state on .29: VC++ runtime + MSI only, no Docker/WSL, no reboot; three Windows services (PostgreSQL, embedding worker, backend) and the embedded Python on 127.0.0.1:18001.",
+    "evidence": "fresh-r22-state.json, fresh-r22-bootstrap.log",
+    "services": 3
+  },
+  "steadyStateHealthOnlySkip": {
+    "status": "pass",
+    "seconds": 2.1,
+    "note": "A second Bootstrap-InstalledPayload.ps1 run on the healthy upgraded stack (what the desktop shortcut does) must take the health-only skip; r10 re-imported the images every time (195 s) because the installer fingerprint never equalled the image label (fixed in 51816d26).",
+    "evidence": "steady-r22.json"
+  },
+  "oldVersionPreservation": {
+    "status": "pass",
+    "configSentinel": true,
+    "projects": true,
+    "note": "0.1.4 r21 (previously delivered package) (Docker runtime) → 0.1.4 r22 (native runtime) on .29: the old compose stack's /data and database rows were carried into the native data dir and PostgreSQL (sentinel file + user_prefs row), its containers removed (volumes kept); config sentinels and projects preserved.",
+    "evidence": "upgrade-r22-state.json, upgrade-r22-bootstrap.log",
+    "dbPreserved": true,
+    "appData": true
+  },
+  "runtimeMode": "native"
+}

@@ -1,0 +1,9 @@
+﻿revision=fd7c0db9592263721059a1260f9011a37baa8629
+fontFallbackPresent=True
+tcpMaxsegInEnv=False
+fontRegistryValue=OPPO Sans 4.0.ttf
+boldFontRegistryValue=OPPOSans-Bold.ttf
+clientFontUnavailable=0
+winerror10042=0
+llmSucceeded=1
+turnResponses="response_type": "preview_ready"x1,"response_type": "page_draft_ready"x1
