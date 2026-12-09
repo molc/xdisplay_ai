@@ -4,15 +4,15 @@
 
 ## 0. 现状一句话
 
-最近一次交付是 **r22**（2026-12-08）：0.1.4，后端以**本机原生进程**运行（无 Docker / WSL / Hyper-V），在 .29 上通过了从 r21 升级、全新安装、Word 16 项与保存门、用真实百炼 key 的 AI 生成，以及后端热更新 s111 → s112（22 秒）。
-验收记录：`acceptance/2026-12-08-r22-native/README.md`。
+最近一次交付是 **r23**（2026-12-09）：0.1.4，后端 s115 + 配套客户端，后端以**本机原生进程**运行（无 Docker / WSL / Hyper-V），在 .29 上通过了从 r22 升级、全新安装、Word 16 项与保存门、用真实百炼 key 的 AI 生成。
+验收记录：`acceptance/2026-12-09-r23-native/README.md`（上一次 r22 另验证了后端热更新 s111 → s112，见 `acceptance/2026-12-08-r22-native/README.md`）。
 
 | 项 | 值 |
 |---|---|
-| 交付目录 | 用户 Mac `~/Downloads/XDisplayAI-0.1.4-dev-s63f-r22/`（18 个文件，782 MB）；宿主机 `/dev/shm/xdai-deliver-r22` |
-| 安装包 SHA256 | `381957dbd767fab71b2b4f18b858e93f0c343987b2049b7de819cd3872b53bc9` |
-| 后端 | **prod/s111** `da2b33cb1`（主线，已含 Windows 字体修复） |
-| 客户端 | `Xdisplay.exe` SHA `A870816A…`，814,721,503 字节，源码 `codex/int-6001` `86f0afc2` |
+| 交付目录 | 用户 Mac `~/Downloads/XDisplayAI-0.1.4-dev-s63f-r23/`（18 个文件，783 MB）；宿主机 `/dev/shm/xdai-deliver-r23` |
+| 安装包 SHA256 | `7d676e84823a40bae350a2e8df41d380e4c3dc323d7308d0eaa07140b07b26c6` |
+| 后端 | **prod/s115** `1d64d603a`（主线，已含 Windows 字体修复） |
+| 客户端 | `Xdisplay.exe` SHA `C9E13248…`，825,478,174 字节，源码 `pkg/int-6001-s115-win` `9ea5c35d`（= `orch/int-6001-s115` + Windows `getloadavg` 修复） |
 | 原生运行时 | 树 sha `3b568a32…`，10007 个文件，844 MB，钉在 `manifests/pins/offline-inputs.s63f.json` 的 `nativeRuntime` |
 
 "s63f" 只是这条打包线的历史名字，实际后端是 s70 系列，不必在意。
@@ -79,14 +79,15 @@ python3 ops/host/word-fix-guard.py --check <commit>                    # Word �
 ### 4.2 打包 + 验收 + 交付（全程无人值守，约 2–2.5 小时）
 
 ```bash
-ops/one-click.sh package r23 --prev r22 --baseline r22 --reason '<为什么出这个包>'
+ops/one-click.sh package r24 --prev r23 --baseline r23 --reason '<为什么出这个包>'
 ```
 
 - `--prev`：上一个 run（builder 源码树当前等于它；增量上传的种子）。
-- `--baseline`：场景二先装哪个包再升级。**必须是上一次真正交付的包**，现在是 r22。
+- `--baseline`：场景二先装哪个包再升级。**必须是上一次真正交付的包**，现在是 r23。
 - 阶段标记在 `~/.xdai-oneclick/<run>/`，中断后重跑同一条命令从断点继续。只改了 `ops/dot29` 模板时，删掉 `sync_ops` 和 `render` 两个标记再重跑即可，不用重新编译。
 - 打包仓库有未提交的跟踪改动会拒绝运行（`ops/` 和 `acceptance/` 除外）：先提交。
-- 依次做：overlay 同步 + builder 单测 → 编译 → 回传校验 → .29 升级场景 → 二次启动 → 全清 → 全新安装 → 二次启动 → Word 走查与保存门 → 证据放行 → 拷到 `~/Downloads/XDisplayAI-0.1.4-dev-s63f-<run>/`。
+- 依次做：overlay 同步 + builder 单测 → 编译 → 回传校验 → **先给包**（拷到 `~/Downloads/…-<run>-unverified/`，带 `NOT_READY.txt`，用户要求编完就给）→ .29 升级场景 → 二次启动 → 全清 → 全新安装 → 二次启动 → Word 走查与保存门 → 证据放行 → 拷到 `~/Downloads/XDisplayAI-0.1.4-dev-s63f-<run>/`，并逐文件比对先给的那份（`EARLY_COPY_IDENTICAL`：安装程序、MSI、cab 必须逐字节一致，只允许放行标记和钉文件时间戳不同）。
+- 客户端分支选择：后端提测 sNNN 时，客户端用总指挥的 `orch/int-6001-sNNN`（上线脚本里会写"客户端不用换 / 要换"）；先查它是否已含 int-6001 上的 Windows 修复（`git merge-base --is-ancestor`），缺就建 `pkg/int-6001-sNNN-win` cherry-pick 后编。
 
 验收标准（用户定的，每次都要）：从上一次交付的包升级、全新安装、Word 16 项（`~/Downloads/莫工AI体验.docx`）与保存门、**真实 AI 生成**，最后写一份总结。
 
@@ -193,6 +194,8 @@ ops/one-click.sh package rN --prev <上一个 run> --baseline <上一次交付>
 打包仓库里与原生运行时相关的主要文件：`src/scripts/common/NativeRuntime.ps1`、`src/scripts/install/Install-NativeBackend.ps1`、`src/scripts/install/Bootstrap-InstalledPayload.ps1`、`src/scripts/uninstall/Remove-XDisplayAI.ps1`、`src/wix/msi/Product.wxs`、`src/wix/bundle/Bundle.wxs`、`ci/stage-payload.ps1`、`ci/CachedRelease.ps1`、`tests/Test-NativeRuntime.ps1`、`ops/nodocker/`、`ops/one-click.sh`、`ops/dot29/templates/`。
 
 ## 9. 还没做的
+
+- **安装路径可选（已写好，待随 r24 出包验收）**：安装界面开了"选项"页可改安装目录（命令行 `InstallFolder=D:\XDisplayAI`）。全新装在 Program Files 下时数据仍在 `C:\ProgramData\XDisplayAI`；装到别处时数据放 `<安装目录>\data`；已有数据的机器数据永远不搬。升级时 MSI 强制沿用已装目录。安装目录权限锁成 Program Files 那套（SYSTEM / 管理员完全控制，Users 只读执行），自定义位置的数据目录复制 ProgramData 的权限。builder 上用样例安装包验证过（自定义目录、升级换目录被拒、卸载、默认目录、权限），单测 134 通过；r24 验收时要在 .29 上额外做一次装到非 C 盘目录的全新安装 + 真实 AI。
 
 - 172.19.103.222（Win11 Home，Hypervisor 未运行）上实装一次原生包。只有 SMB 管理共享可用，需要现场有人运行安装程序。
 - 后端字体修复只在 macOS 上跑过单测（相关 109 个测试文件 2018 通过，22 个失败在未改代码上同样失败），Linux 上没跑。

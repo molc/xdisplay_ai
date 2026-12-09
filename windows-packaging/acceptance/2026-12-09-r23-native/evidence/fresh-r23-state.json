@@ -1,0 +1,178 @@
+﻿{
+    "purpose":  "DOT29_SCENARIO1_FRESH_INSTALL_014_R5_AFTER_WIPE",
+    "machine":  "DESKTOP-LLRKFC6",
+    "started":  "2026-12-09T09:04:23.1423897+08:00",
+    "outcome":  "SCENARIO1_FRESH_PASS",
+    "steps":  [
+
+              ],
+    "errors":  [
+
+               ],
+    "gates":  {
+                  "bootUnchanged":  true,
+                  "only014Registered":  true,
+                  "bootstrapRanNativeInstall":  true,
+                  "bootstrapNoError":  true,
+                  "promptContract":  true,
+                  "local_no18001Portproxy":  true,
+                  "local_nativeListener":  true,
+                  "local_threeServicesRunning":  true,
+                  "local_bothHealth200":  true,
+                  "local_allFourExePins":  true,
+                  "local_migrationHistoryHasRows":  true,
+                  "local_pgvectorPresent":  true,
+                  "local_workspaceSourceIsS63f":  true,
+                  "local_installRecordMatchesPackage":  true,
+                  "local_noDockerBackendContainers":  true,
+                  "workspaceSyncRecorded":  true,
+                  "noLeftoverBootstrapState":  true,
+                  "clientLaunched":  true
+              },
+    "regsBefore":  null,
+    "bootBefore":  "2026-11-23T20:44:09.6623060+08:00",
+    "updated":  "2026-12-09T09:06:14.8852243+08:00",
+    "installExit":  0,
+    "installSeconds":  102.6,
+    "regsAfterInstall":  [
+                             {
+                                 "DisplayName":  "XDisplay AI Offline Installer",
+                                 "DisplayVersion":  "0.1.4",
+                                 "PSChildName":  "{1E1B7E95-C433-4D27-A0F3-D4A0F223F9F5}",
+                                 "BundleCachePath":  null
+                             },
+                             {
+                                 "DisplayName":  "XDisplay AI Offline Installer",
+                                 "DisplayVersion":  "0.1.4",
+                                 "PSChildName":  "{9518E6EC-C22A-4E58-83F7-D549B5DA7A95}",
+                                 "BundleCachePath":  "C:\\ProgramData\\Package Cache\\{9518E6EC-C22A-4E58-83F7-D549B5DA7A95}\\XDisplayAI-0.1.4-dev.exe"
+                             }
+                         ],
+    "bootAfter":  "2026-11-23T20:44:09.6623060+08:00",
+    "healthSeconds":  0.1,
+    "bootstrapLines":  [
+                           "[xdisplayai] 按种子指纹同步工作目录（create）：app\\main.py",
+                           "[xdisplayai] 按种子指纹同步工作目录（create）：Xdisplay.exe",
+                           "PS\u003eTerminatingError(Invoke-WebRequest):“无法连接到远程服务器”",
+                           "[xdisplayai] 等待本机 127.0.0.1:18001 健康检查 (1/1) timeoutSec=5 lastError=无法连接到远程服务器",
+                           "PS\u003eTerminatingError():“应用健康检查失败（本机 http://127.0.0.1:18001，5 秒内未同时满足 HTTP 200 与本包原生运行时归属）：无法连接到远程服务器”",
+                           "PS\u003eTerminatingError(Invoke-WebRequest):“无法连接到远程服务器”",
+                           "[xdisplayai] 检查本机原生运行时前置依赖（VC++ 运行库）。",
+                           "[xdisplayai] 安装本机原生后端（无 Docker / WSL）。",
+                           "[xdisplayai] 已写入原生运行时基础设施配置（数据库、数据目录、无 Redis）；LLM/业务配置保持不变。",
+                           "[xdisplayai] OCR 模型已就位：C:\\opt\\strict-ocr\\models",
+                           "[xdisplayai] 初始化本机 PostgreSQL 数据目录：C:\\ProgramData\\XDisplayAI\\pgdata",
+                           "[xdisplayai] 注册服务 XDisplayAI-PostgreSQL（127.0.0.1:55432）。",
+                           "[xdisplayai] 启动服务 XDisplayAI-PostgreSQL。",
+                           "[xdisplayai] 创建数据库 ai_orchestration。",
+                           "[xdisplayai] 执行迁移：0001_init.sql",
+                           "[xdisplayai] 执行迁移：0002_rag.sql",
+                           "[xdisplayai] 执行迁移：0003_orch_runtime.sql",
+                           "[xdisplayai] 启动原生后端服务。",
+                           "PS\u003eTerminatingError(Invoke-WebRequest):“无法连接到远程服务器”",
+                           "[xdisplayai] 等待本机 127.0.0.1:18001 健康检查 (1/84) timeoutSec=420 lastError=无法连接到远程服务器",
+                           "PS\u003eTerminatingError(Invoke-WebRequest):“无法连接到远程服务器”",
+                           "[xdisplayai] 等待本机 127.0.0.1:18001 健康检查 (2/84) timeoutSec=413 lastError=无法连接到远程服务器",
+                           "PS\u003eTerminatingError(Invoke-WebRequest):“无法连接到远程服务器”",
+                           "[xdisplayai] 等待本机 127.0.0.1:18001 健康检查 (3/84) timeoutSec=406 lastError=无法连接到远程服务器",
+                           "[xdisplayai] 本机原生后端已就绪：127.0.0.1:18001（PostgreSQL 127.0.0.1:55432）。",
+                           "[xdisplayai] 启动 XDisplay 客户端。"
+                       ],
+    "prompt":  {
+                   "noOverrides":  true,
+                   "overrideKeys":  [
+
+                                    ],
+                   "effectivePageHtmlV22":  true,
+                   "effectiveStylesheetV7":  true,
+                   "effectivePromptTableIsPackaged":  true,
+                   "sketchVision90":  true,
+                   "effective":  "v24|v7|sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.24,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.5,turn_reader:v1.3,behavior_reader:v1.0,strict_designation_reader:v1.0,attachment_reader:v1.1,page_edit_reader:v1.1,edit_part_reader:v1.0|90.0"
+               },
+    "local":  {
+                  "gates":  {
+                                "no18001Portproxy":  true,
+                                "nativeListener":  true,
+                                "threeServicesRunning":  true,
+                                "bothHealth200":  true,
+                                "allFourExePins":  true,
+                                "migrationHistoryHasRows":  true,
+                                "pgvectorPresent":  true,
+                                "workspaceSourceIsS63f":  true,
+                                "installRecordMatchesPackage":  true,
+                                "noDockerBackendContainers":  true
+                            },
+                  "listeners":  [
+                                    {
+                                        "address":  "127.0.0.1",
+                                        "process":  "python",
+                                        "path":  "C:\\Program Files\\XDisplayAI\\runtime\\python\\python.exe"
+                                    }
+                                ],
+                  "services":  [
+                                   {
+                                       "name":  "XDisplayAI-PostgreSQL",
+                                       "status":  "Running",
+                                       "startType":  "Automatic"
+                                   },
+                                   {
+                                       "name":  "XDisplayAI-Embedding",
+                                       "status":  "Running",
+                                       "startType":  "Automatic"
+                                   },
+                                   {
+                                       "name":  "XDisplayAI-Backend",
+                                       "status":  "Running",
+                                       "startType":  "Automatic"
+                                   }
+                               ],
+                  "clientHashes":  [
+                                       {
+                                           "ok":  true,
+                                           "path":  "C:\\Program Files\\XDisplayAI\\seed\\client\\Converter.exe",
+                                           "sha256":  "F7C50DB87D082DE31A154A123B05FA3D327A4117F7CE5FCD2F5E51CF3D595D36"
+                                       },
+                                       {
+                                           "ok":  true,
+                                           "path":  "C:\\Program Files\\XDisplayAI\\seed\\client\\Xdisplay.exe",
+                                           "sha256":  "C9E1324852BBA49DD56885F7B2DEFD6CA5E39C119BE9526391C49F937CC725CD"
+                                       },
+                                       {
+                                           "ok":  true,
+                                           "path":  "C:\\ProgramData\\XDisplayAI\\workspace\\client\\Converter.exe",
+                                           "sha256":  "F7C50DB87D082DE31A154A123B05FA3D327A4117F7CE5FCD2F5E51CF3D595D36"
+                                       },
+                                       {
+                                           "ok":  true,
+                                           "path":  "C:\\ProgramData\\XDisplayAI\\workspace\\client\\Xdisplay.exe",
+                                           "sha256":  "C9E1324852BBA49DD56885F7B2DEFD6CA5E39C119BE9526391C49F937CC725CD"
+                                       }
+                                   ],
+                  "migrationRows":  "3",
+                  "pgvector":  "0.8.6",
+                  "postgresPort":  55432,
+                  "healthz":  200,
+                  "assistant":  200,
+                  "workspaceRev":  "1d64d603a979083bc016604d281e4f631c324b34",
+                  "packageId":  "46a489e6-fe49-4fb8-86f3-6c5267af25e4"
+              },
+    "workspaceSync":  [
+                          {
+                              "content":  "{\r\n    \"clientSeedFingerprint\":  \"8988e43a22fdda7649a4a5c9e538eed4657af0d1b92053d06e811f1b9d67f88b\",\r\n    \"backendSeedFingerprint\":  \"39378fcd9efd337561c01719dfd0fc2a50b30347f0e7f345685269494a20d5b3\",\r\n    \"packageVersion\":  \"0.1.4\",\r\n    \"updatedAtUtc\":  \"2026-12-09T01:05:19.7220101Z\"\r\n}",
+                              "path":  "C:\\ProgramData\\XDisplayAI\\config\\workspace-sync.json"
+                          }
+                      ],
+    "stateFiles":  [
+
+                   ],
+    "clientProcs":  [
+                        {
+                            "Id":  11828,
+                            "Path":  "C:\\ProgramData\\XDisplayAI\\workspace\\client\\Xdisplay.exe"
+                        }
+                    ],
+    "failedGates":  [
+
+                    ],
+    "completed":  "2026-12-09T09:06:14.8852243+08:00"
+}
