@@ -4,11 +4,11 @@
   "backend": {
     "repo": "https://github.com/molc/ai_orchestration",
     "branch": "codex/page-engineering-redesign",
-    "requiredRevisionPrefix": "1d64d603a",
-    "requiredRevisionFull": "1d64d603a979083bc016604d281e4f631c324b34",
-    "requiredTag": "prod/s115",
+    "requiredRevisionPrefix": "173a2b44c",
+    "requiredRevisionFull": "173a2b44c935a6170c0e614dcfa70e3cf483f57d",
+    "requiredTag": "pkg/s115-win2",
     "sourceArchiveSha256": "8906618EC0FE86ECE70D61AAFD011B6F5D20E8AA5EB838ABAFA9146D5A63B7CF",
-    "appTree": "prod/s115 1d64d603a (previous pin prod/s111 da2b33cb1); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
+    "appTree": "pkg/s115-win2 173a2b44c (previous pin prod/s115 1d64d603a); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
     "noDataMigrations": true,
     "migrations": [
       "0001_init.sql",
@@ -61,7 +61,7 @@
       "docker/strict-ocr"
     ],
     "companionTags": [
-      "orches/orchestration-app:s115-1d64d603a",
+      "orches/orchestration-app:s115-173a2b44c",
       "orches/orchestration-app:latest"
     ],
     "embeddingPgRedis": "unproven for s63f until inspect of Dockerfile.embedding + scripts/embedding_http_service.py / compose image ids; historical tars in offline-inputs.0.1.4.json are not proof",
@@ -195,11 +195,11 @@
   "historicalPrereqPinsFile": "offline-inputs.0.1.4.json",
   "nativeRuntime": {
     "schema": "xdisplayai.native-runtime/1",
-    "treeSha256": "3b568a3220d1c3910d12eee19c4b3e1f90c56a1accd7291b4bdcd6cc1ca4e078",
-    "fileCount": 10007,
-    "totalBytes": 844130849,
+    "treeSha256": "32a8cd93d570a0438ee27ae2fce03b8e14b4a201801911cd7755e952588a74f0",
+    "fileCount": 10009,
+    "totalBytes": 852175488,
     "kitManifestSha256": "c53384c127f95d3ee85e47638da5ad74742e96bca4ff3398b1855261aeab0b39",
-    "builtBy": "ops/nodocker/Prepare-NativeRuntime.ps1 on win11-wsl2-builder 2026-11-25",
+    "builtBy": "ops/nodocker/Prepare-NativeRuntime.ps1 on win11-wsl2-builder 2026-11-25; 2026-12-09 ocr-models + the two script-recognition (latin) artifacts the kit had left out",
     "components": {
       "python": "3.11.9 embeddable amd64",
       "postgresql": "15.13-1 (EDB binaries, bin/lib/share)",

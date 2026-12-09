@@ -41,3 +41,5 @@ vector.v0.8.6-pg15.zip、`pip download --platform win_amd64 --python-version 3.1
 
 坑：Windows PowerShell 的 `Start-Process -Wait` 会等整棵进程树，对 `pg_ctl start` 永远不返回——起 PostgreSQL 不能等，用 `pg_isready` 轮询；
 `get-pip.py --no-index` 需要本地有 pip 的 wheel。
+
+**2026-12-09 补记：** OCR 模型要按后端 `docker/strict-ocr/` 下**两份**清单收齐：`model-manifest.json`（4 个）和 `script-recognition-manifest.json`（`latin_PP-OCRv5_rec_mobile.onnx`、`ppocrv5-latin-mobile-rec-keys.txt`）。r19–r23 的 `ocr-models.tar.gz` 只有前 4 个，后端 OCR 校验不过（`failure=model`），设计图读不出页标题。现在 `inputs\runtime\native\ocr-models` 已补齐（树 `32a8cd93…`，10009 个文件），出包时 `Assert-NativeOcrModels` 逐个核对两份清单；重建运行时套件时把这两个文件也放进 kit。

@@ -450,7 +450,7 @@ foreach ($imageFile in $imageFiles) {
 
 # docker load does not move an existing :latest tag. Compose starts :latest,
 # so an older image keeps running against the new source snapshot.
-$loadedAppTag = 'orches/orchestration-app:s115-1d64d603a'
+$loadedAppTag = 'orches/orchestration-app:s115-173a2b44c'
 $latestAppTag = 'orches/orchestration-app:latest'
 & $dockerCommand image inspect $loadedAppTag | Out-Null
 if ($LASTEXITCODE -eq 0) {

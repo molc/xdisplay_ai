@@ -26,7 +26,7 @@ $staleImage = Test-BackendImageMatchesS63fContract `
     -ExpectedFingerprint '5f1b3896deadbeef' `
     -ImageId 'sha256:a001031bb9b0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 Assert-True -Condition (-not $staleImage.Ok) -Message 'Unlabeled 0.1.3 orchestration-app:latest a001031bb9b0 must not match the s63f image contract.'
-Assert-True -Condition (($staleImage.Reasons -join ' ') -match '1d64d603a') -Message 'Stale image reasons must name the required s63f revision prefix.'
+Assert-True -Condition (($staleImage.Reasons -join ' ') -match '173a2b44c') -Message 'Stale image reasons must name the required s63f revision prefix.'
 
 $s63fImage = Test-BackendImageMatchesS63fContract `
     -GitSha (Get-ApprovedBackendRevisionFull) `
@@ -84,7 +84,7 @@ Assert-True `
 
 $backendInstall = Get-Content -LiteralPath (Join-Path $PackagingRoot 'src\scripts\install\Install-BackendPayload.ps1') -Raw
 Assert-True -Condition ($backendInstall -match 'Sync-StaleAppContainersToLoadedImages') -Message 'After docker load, stale running app/embedding containers must be force-recreated.'
-Assert-True -Condition ($backendInstall -match 'orches/orchestration-app:s115-1d64d603a' -and $backendInstall -match 'dockerCommand tag') -Message 'docker load must retag the loaded s70 app image as :latest before compose up.'
+Assert-True -Condition ($backendInstall -match 'orches/orchestration-app:s115-173a2b44c' -and $backendInstall -match 'dockerCommand tag') -Message 'docker load must retag the loaded s70 app image as :latest before compose up.'
 Assert-True -Condition ($backendInstall -match '--force-recreate') -Message 'Stale app image refresh must use compose force-recreate, not health-only up -d.'
 Assert-True -Condition ($backendInstall -match 'postgres') -Message 'Postgres service path must remain for the cold-start wait.'
 Assert-True -Condition ($backendInstall -match 'ConvertTo-PostgresQueryProbeResult') -Message 'Cold-PG two-consecutive SELECT 1 wait must not regress.'

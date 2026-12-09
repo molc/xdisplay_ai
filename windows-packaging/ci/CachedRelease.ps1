@@ -723,6 +723,23 @@ function Get-NativeRuntimeTreeSha256 {
     return [pscustomobject]@{ TreeSha256 = $tree; FileCount = $rows.Count; TotalBytes = $bytes }
 }
 
+function Assert-NativeOcrModels {
+    # The backend's local OCR refuses to run ("model") unless every artifact of BOTH strict-ocr manifests is present with its
+    # pinned sha256; the r19-r23 runtime kit carried only model-manifest.json's four, so design-image titles never read.
+    param([Parameter(Mandatory = $true)][string]$OcrRoot, [Parameter(Mandatory = $true)][string]$BackendSource)
+    foreach ($name in 'model-manifest.json', 'script-recognition-manifest.json') {
+        $manifestPath = Join-Path $BackendSource "docker\strict-ocr\$name"
+        if (-not (Test-Path -LiteralPath $manifestPath)) { continue }
+        $ocrManifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+        foreach ($artifact in @($ocrManifest.artifacts)) {
+            $path = Join-Path $OcrRoot ([string]$artifact.file)
+            if (-not (Test-Path -LiteralPath $path)) { throw "native runtime ocr-models lacks $($artifact.file) ($name of the backend source)." }
+            $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne [string]$artifact.sha256) { throw "native runtime ocr-models/$($artifact.file) is $actual, $name pins $($artifact.sha256)." }
+        }
+    }
+}
+
 function Assert-NativeRuntimeInputs {
     param(
         [Parameter(Mandatory = $true)][string]$NativeRoot,
@@ -855,6 +872,7 @@ function Assert-ExistingBackendInputs {
 
     if ($native) {
         Assert-NativeRuntimeInputs -NativeRoot (Get-InputsRelativePath -Root $InputsRoot -RelativePath 'runtime/native') -Pins $manifest.nativeRuntime
+        Assert-NativeOcrModels -OcrRoot (Get-InputsRelativePath -Root $InputsRoot -RelativePath 'runtime/native/ocr-models') -BackendSource $sourceRoot
     }
     else {
     $appTarPath = Get-InputsRelativePath -Root $InputsRoot -RelativePath 'backend/images/orches_orchestration-app_latest.tar'
