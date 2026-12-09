@@ -29,7 +29,7 @@
 | 版本 | 后端 | 客户端 |
 |---|---|---|
 | r29（交付） | `pkg/s116-win3` `61b04e275` = prod/s116 + 上面全部后端修复 | `pkg/int-6001-s116-win` `28f3663a` = orch/int-6001-s116 + 上面全部客户端修复 |
-| 给总指挥合主干 | 分支 `fix/windows-os-open-binary` | 分支 `pkg/int-6001-s116-win` 上 `ce9ceae0..28f3663a` 这几个提交 |
+| 给总指挥合主干（协调注 12-09 11:3xZ 已留） | 分支 `fix/windows-os-open-binary`（尖 `707971cf1`） | 分支 `pkg/int-6001-s116-win` 上 `8ff82642..28f3663a` 这 4 个提交 |
 
 ## 1.3 给开发的 Windows 雷区清单（Mac/Linux 开发、Windows 运行，这个现状不变）
 
@@ -89,6 +89,13 @@
 | 只改后端 Python | `ops/one-click.sh backend-update <标签>` 生成 zip，装好的机器上 `Update-BackendSource.ps1 -SourcePath <zip>`；依赖/迁移/字体变了会拒绝并说明 | 约 20 秒 |
 | 只改客户端 | 编出 `Xdisplay.exe`，客户端关闭后放进 `<数据目录>\workspace\client\`（.29 用 `Swap-Client-29.ps1`；给用户用随包的“替换客户端”脚本，会校验 SHA、客户端没关不动手） | 编译 + 1 分钟 |
 | 都改了或要交付 | `ops/one-click.sh package rN --prev <上一 run> --baseline <上次交付>`，编完先拷到 `~/Downloads/…-rN-unverified/` | 约 40 分钟出包 + 约 1.5 小时验收 |
+
+## 4b. 安装目录与 Windows 版本
+
+- **用户可选安装目录**（r29 起）：安装程序“选项”页改目录，程序和数据都放进去（`<目录>\data`）；默认仍是 Program Files + ProgramData。升级沿用原目录（注册表 `InstallRoot`）。新数据目录复制 ProgramData 的访问控制（SYSTEM/管理员全权，普通用户只读）。
+- **中文/空格目录**：PostgreSQL 的 initdb 不认非 ASCII 路径（报 `invalid byte sequence for encoding UTF8`，安装 0x80070643）；8.3 短名在中文系统上仍是中文，不能用。做法：目录含非 ASCII 时在 `C:\ProgramData\XDisplayAI-pg` 建 ASCII 目录联接（`pgsql`、`pgdata`）指过去，服务走联接；卸载和 `Wipe-29.ps1` 一并删。提交 `db1e2bb`，r30 起。
+- **Windows 版本**：Windows 10/11 64 位，家庭版、专业版、企业版都行（不用 Docker/WSL/Hyper-V）；要管理员权限安装；内存 8 GB 起、16 GB 宽裕；磁盘约 3–4 GB；端口 18001、55432、8090 不能被占。实测只在 .29（Win11）上，家庭版待 .222 补测。
+- **后端进程**已设 `PYTHONUTF8=1`、`PYTHONIOENCODING=utf-8`。
 
 ## 5. 还要做的
 
