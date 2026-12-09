@@ -24,7 +24,7 @@ if($LASTEXITCODE -ne 0){throw "client build failed $LASTEXITCODE"}
 L ("CLIENT_COMPILED in {0}s" -f [int]$sw.Elapsed.TotalSeconds)
 $exe='T:\work\client__TAG__-compiled\Xdisplay.exe'
 L ("EXE bytes={0} sha256={1}" -f (Get-Item $exe).Length, (Get-FileHash $exe).Hash)
-Remove-Item 'T:\work\client__TAG__-build' -Recurse -Force -ErrorAction SilentlyContinue
+# keep T:\work\client__TAG__-build: the next one-line client change rebuilds incrementally from it (minutes, not 25 min); the low-disk sweep above removes old ones
 # ---- Windows client gate: build + run tests/integration/c126 (project save) against this source with the same toolchain ----
 # 2026-11-25: on the r15 client (579d3509) this test fails 5 cases on Windows (func_save_file returns FALSE) and passes on 3fd158a8.
 # PowerShell turns qmake/make stderr warnings into exceptions under -ErrorActionPreference Stop, so tools run via Start-Process.
