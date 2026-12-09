@@ -471,15 +471,15 @@ function Get-RetiredBackendEnvKeys {
 }
 
 function Get-ApprovedBackendRevisionPrefix {
-    return 'ea2f9bb9c'
+    return '1bae9dfb1'
 }
 
 function Get-ApprovedBackendRevisionFull {
-    return 'ea2f9bb9c701c938f0452864fdab7040dbb3c53c'
+    return '1bae9dfb13fc6ce51c6302231c267698fa651d35'
 }
 
 function Get-ApprovedBackendTag {
-    return 'pkg/s116-win1'
+    return 'pkg/s116-win2'
 }
 
 function Get-S63fPackagingGitShaLabelName {
@@ -740,7 +740,7 @@ function ConvertFrom-PromptVersionMap {
 }
 
 function Get-S63fSettingsDefaultPromptVersionTable {
-    # Settings.prompt_versions default of the packaged backend (app/config.py at prod/s111 ea2f9bb9c).
+    # Settings.prompt_versions default of the packaged backend (app/config.py at prod/s111 1bae9dfb1).
     return 'sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.24,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.6,turn_reader:v1.3,behavior_reader:v1.0,strict_designation_reader:v1.0,attachment_reader:v1.2,page_edit_reader:v1.1,edit_part_reader:v1.0'
 }
 
