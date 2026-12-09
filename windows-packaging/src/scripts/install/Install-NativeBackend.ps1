@@ -104,6 +104,8 @@ function Initialize-NativePostgres {
     param([Parameter(Mandatory = $true)]$Runtime, [Parameter(Mandatory = $true)][int]$Port)
 
     $created = $false
+    Assert-NativeAsciiPath -Path $Runtime.PgData
+    Assert-NativeAsciiPath -Path $Runtime.PgBin
     if (-not (Test-Path -LiteralPath (Join-Path $Runtime.PgData 'PG_VERSION') -PathType Leaf)) {
         Write-Step "初始化本机 PostgreSQL 数据目录：$($Runtime.PgData)"
         if (Test-Path -LiteralPath $Runtime.PgData) {

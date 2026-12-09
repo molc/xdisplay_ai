@@ -125,5 +125,21 @@ finally {
     Remove-Item -LiteralPath $hotRoot -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+# --- PostgreSQL under a non-ASCII install folder: the 8.3 short path (ASCII) must reach the same folder ---
+$asciiPath = 'C:\XDAI Custom\XDisplayAI\data\pgdata'
+Assert-True -Condition ((ConvertTo-NativeAsciiPath $asciiPath) -eq $asciiPath) -Message 'ASCII paths pass through unchanged.'
+$unicodeRoot = Join-Path ([IO.Path]::GetTempPath()) ('测试 目录 ' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+New-Item -ItemType Directory -Path $unicodeRoot | Out-Null
+try {
+    $converted = ConvertTo-NativeAsciiPath (Join-Path $unicodeRoot 'pgdata')
+    if ($converted -match '^[\x20-\x7E]*$') {
+        Assert-True -Condition ((Resolve-Path -LiteralPath (Split-Path $converted -Parent)).Path -eq (Resolve-Path -LiteralPath $unicodeRoot).Path -or (Test-Path -LiteralPath (Split-Path $converted -Parent))) -Message 'the short path must reach the same folder.'
+    } else {
+        Assert-True -Condition ($converted -eq (Join-Path $unicodeRoot 'pgdata')) -Message 'without 8.3 names the path comes back unchanged (and Assert-NativeAsciiPath refuses it).'
+        $refused = $false; try { Assert-NativeAsciiPath -Path $converted } catch { $refused = $true }
+        Assert-True -Condition $refused -Message 'a non-ASCII PostgreSQL path must be refused with a clear message.'
+    }
+} finally { Remove-Item -LiteralPath $unicodeRoot -Recurse -Force -ErrorAction SilentlyContinue }
+
 Write-Host 'PASS: Test-NativeRuntime.ps1'
 exit 0

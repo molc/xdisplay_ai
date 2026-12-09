@@ -203,6 +203,32 @@ function Test-NativeRuntimeMode {
     return ((Get-PackageRuntimeMode) -eq 'native')
 }
 
+function ConvertTo-NativeAsciiPath {
+    # PostgreSQL on Windows cannot work under a non-ASCII path (initdb: invalid byte sequence for encoding "UTF8", seen with
+    # C:\测试 目录\XDisplayAI on .29, 2026-12-09). Hand it the 8.3 short name of the deepest existing ancestor, which is ASCII
+    # wherever 8.3 names are enabled (the default on the system drive). Returns the path unchanged when that is not possible;
+    # Assert-NativeAsciiPath then refuses with a clear message instead of a half-initialised database.
+    param([Parameter(Mandatory = $true)][string]$Path)
+    if ($Path -match '^[\x20-\x7E]*$') { return $Path }
+    $existing = $Path; $rest = @()
+    while ($existing -and -not (Test-Path -LiteralPath $existing)) { $rest = @(Split-Path -Path $existing -Leaf) + $rest; $existing = Split-Path -Path $existing -Parent }
+    if (-not $existing) { return $Path }
+    try {
+        $fso = New-Object -ComObject Scripting.FileSystemObject
+        $short = if (Test-Path -LiteralPath $existing -PathType Container) { $fso.GetFolder($existing).ShortPath } else { $fso.GetFile($existing).ShortPath }
+    } catch { return $Path }
+    foreach ($part in $rest) { $short = Join-Path $short $part }
+    if ($short -match '^[\x20-\x7E]*$') { return $short }
+    return $Path
+}
+
+function Assert-NativeAsciiPath {
+    param([Parameter(Mandatory = $true)][string]$Path)
+    if ($Path -notmatch '^[\x20-\x7E]*$') {
+        throw "安装目录含中文等非英文字符，且这块磁盘没有启用 8.3 短文件名，本机数据库（PostgreSQL）无法使用这个目录：$Path。请卸载后安装到纯英文路径（例如 D:\XDisplayAI）。"
+    }
+}
+
 function Get-NativeRuntimeLayout {
     $installRoot = Get-InstallRoot
     $state = Get-InstallStateLayout
@@ -211,7 +237,7 @@ function Get-NativeRuntimeLayout {
     return [pscustomobject]@{
         RuntimeRoot = $runtimeRoot
         Python = Join-Path $runtimeRoot 'python\python.exe'
-        PgBin = Join-Path $runtimeRoot 'pgsql\bin'
+        PgBin = ConvertTo-NativeAsciiPath (Join-Path $runtimeRoot 'pgsql\bin')
         Browsers = Join-Path $runtimeRoot 'browsers'
         WinSW = Join-Path $runtimeRoot 'winsw\WinSW-x64.exe'
         OcrModels = Join-Path $runtimeRoot 'ocr-models'
@@ -219,7 +245,7 @@ function Get-NativeRuntimeLayout {
         RuntimeManifest = Join-Path $runtimeRoot 'native-runtime.json'
         PackageIdentity = Join-Path $installRoot 'metadata\package-identity.json'
         AppDataRoot = Join-Path $state.DataRoot 'data'
-        PgData = Join-Path $state.DataRoot 'pgdata'
+        PgData = ConvertTo-NativeAsciiPath (Join-Path $state.DataRoot 'pgdata')
         ServicesRoot = Join-Path $state.DataRoot 'services'
         ServiceLogs = Join-Path $state.LogsRoot 'services'
         InstallRecord = Join-Path $state.ConfigRoot 'native-install.json'
