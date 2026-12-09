@@ -85,11 +85,11 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 825478174,
-    "sha256": "C9E1324852BBA49DD56885F7B2DEFD6CA5E39C119BE9526391C49F937CC725CD",
+    "bytes": 825476620,
+    "sha256": "A7D7B3EF638928F3FA797AA6475536CF367639A600C5BB5F9313A78AD4A0612A",
     "builderPath": "T:\\work\\client3fd158a8-compiled",
-    "gitTip": "9ea5c35d",
-    "note": "client for backend s115: orch/int-6001-s115 218c6190 (c-509b/c plan-table card, c-511/512) + cherry-picked Windows getloadavg guard 86f0afc2; c126 Windows gate 8 passed",
+    "gitTip": "1fc6c400",
+    "note": "client for backend s115: orch/int-6001-s115 218c6190 + Windows getloadavg guard 86f0afc2 + Windows strict font-face check (fix/windows-strict-font-face); c126 Windows gate 8 passed",
     "gitBranch": "pkg/int-6001-s115-win"
   },
   "converter": {
