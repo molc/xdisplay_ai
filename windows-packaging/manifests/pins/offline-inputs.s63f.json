@@ -4,11 +4,11 @@
   "backend": {
     "repo": "https://github.com/molc/ai_orchestration",
     "branch": "codex/page-engineering-redesign",
-    "requiredRevisionPrefix": "1bae9dfb1",
-    "requiredRevisionFull": "1bae9dfb13fc6ce51c6302231c267698fa651d35",
-    "requiredTag": "pkg/s116-win2",
+    "requiredRevisionPrefix": "61b04e275",
+    "requiredRevisionFull": "61b04e27511c64470d4ec1107746c6ffb634dbe1",
+    "requiredTag": "pkg/s116-win3",
     "sourceArchiveSha256": "8906618EC0FE86ECE70D61AAFD011B6F5D20E8AA5EB838ABAFA9146D5A63B7CF",
-    "appTree": "pkg/s116-win2 1bae9dfb1 (previous pin pkg/s116-win1 ea2f9bb9c); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
+    "appTree": "pkg/s116-win3 61b04e275 (previous pin pkg/s116-win2 1bae9dfb1); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
     "noDataMigrations": true,
     "migrations": [
       "0001_init.sql",
@@ -61,7 +61,7 @@
       "docker/strict-ocr"
     ],
     "companionTags": [
-      "orches/orchestration-app:s115-1bae9dfb1",
+      "orches/orchestration-app:s115-61b04e275",
       "orches/orchestration-app:latest"
     ],
     "embeddingPgRedis": "unproven for s63f until inspect of Dockerfile.embedding + scripts/embedding_http_service.py / compose image ids; historical tars in offline-inputs.0.1.4.json are not proof",
@@ -85,11 +85,11 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 827927995,
-    "sha256": "291F7CFACF951C5FE2DFC098ADA524046B021BB08F00517704702D4FA72CED26",
+    "bytes": 827924160,
+    "sha256": "9BBA977FD507D47E105F5A540623E31BE149E96B6A7EEAA40F126EA9E042DEAD",
     "builderPath": "T:\\work\\client3fd158a8-compiled",
-    "gitTip": "1bbfd0e7",
-    "note": "client for backend s116: orch/int-6001-s116 beac31fb + Windows clone-cleanup retry ce9ceae0 + close project.json before clone removal 1bbfd0e7",
+    "gitTip": "28f3663a",
+    "note": "client for backend s116: orch/int-6001-s116 beac31fb + Windows fixes (clone cleanup, journal dir fsync, one-pass audit: reopen cleanup, exe hash once, rollback skips identical, .prev retry, manifest noise, child TEMP, file URL)",
     "gitBranch": "pkg/int-6001-s116-win"
   },
   "converter": {
