@@ -12,9 +12,26 @@
     <BootstrapperApplication>
       <bal:WixStandardBootstrapperApplication
           Theme="hyperlinkLicense"
-          SuppressOptionsUI="yes"
+          SuppressOptionsUI="no"
           LicenseUrl="" />
     </BootstrapperApplication>
+    <!-- Install location: the Options page of the standard UI edits InstallFolder (also settable on the command line,
+         InstallFolder=D:\XDisplayAI). An upgrade starts from the folder of the installed version; the MSI enforces it. -->
+    <Variable Name="InstallFolder" Type="formatted" Value="[ProgramFiles64Folder]$(var.InstallDirectoryName)" bal:Overridable="yes" />
+    <util:RegistrySearch
+        Id="PreviousInstallRootSearch"
+        Variable="PreviousInstallRoot"
+        Root="HKLM"
+        Key="Software\molc\XDisplayAI"
+        Value="InstallRoot"
+        Result="value"
+        Bitness="always64" />
+    <SetVariable
+        Id="KeepPreviousInstallFolder"
+        Variable="InstallFolder"
+        Value="[PreviousInstallRoot]"
+        Condition="PreviousInstallRoot"
+        After="PreviousInstallRootSearch" />
     <util:RegistrySearch
         Id="VCRuntimeInstalledSearch"
         Variable="VCRuntimeInstalled"
@@ -88,7 +105,9 @@
           Id="XDisplayAIPayload"
           SourceFile="$(var.AppMsiPath)"
           Visible="no"
-          Vital="yes" />
+          Vital="yes">
+        <MsiProperty Name="INSTALLROOTDIR" Value="[InstallFolder]" />
+      </MsiPackage>
     </Chain>
   </Bundle>
 

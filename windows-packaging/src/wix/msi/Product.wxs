@@ -75,12 +75,21 @@
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLROOTDIR" Name="$(var.InstallDirectoryName)" />
     </StandardDirectory>
+    <!-- Upgrades stay in the folder of the installed version, whatever the bundle passes: the native services and the
+         data folder (<install folder>\data outside Program Files) are there. -->
+    <Property Id="INSTALLROOTDIR" Secure="yes">
+      <RegistrySearch Id="PreviousInstallRootSearch" Root="HKLM" Key="Software\molc\XDisplayAI" Name="InstallRoot" Type="raw" Bitness="always64" />
+    </Property>
   </Fragment>
 
   <Fragment>
     <ComponentGroup Id="InstallerSupportComponents" Directory="INSTALLROOTDIR">
       <Component Id="InstallRegistryComponent" Guid="D6A62FBA-548B-4F84-8E94-D8CE78D499A1" Bitness="always64">
-        <CreateFolder />
+        <CreateFolder>
+          <!-- Program Files rights wherever the folder is (outside Program Files, e.g. D:\, it would inherit "every user may
+               modify", and the SYSTEM services run binaries from it): SYSTEM and Administrators full, Users read and run. -->
+          <PermissionEx Sddl="D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)" />
+        </CreateFolder>
         <RegistryValue Root="HKLM" Key="Software\molc\XDisplayAI" Name="InstallRoot" Type="string" Value="[INSTALLROOTDIR]" KeyPath="yes" />
       </Component>
     </ComponentGroup>

@@ -104,6 +104,7 @@ Write-Step '构建 Burn bundle。'
     -d BundleVersion="$baseVersion" `
     -d Manufacturer="$($bundleManifest.bundle.manufacturer)" `
     -d BundleUpgradeCode="$($bundleManifest.bundle.upgradeCodes.bundle)" `
+    -d InstallDirectoryName="$($bundleManifest.bundle.installDirectoryName)" `
     -d AppMsiPath="$msiPath" `
     -d RuntimeMode="$runtimeMode" `
     -d DockerDesktopInstallerPath="$dockerInstallerPath" `

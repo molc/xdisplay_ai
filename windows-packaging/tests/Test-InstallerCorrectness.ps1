@@ -56,6 +56,17 @@ $testRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('xdisplayai-correctness
 New-Item -ItemType Directory -Path $testRoot -Force | Out-Null
 
 try {
+    # data folder for a user-chosen install folder: existing data never moves; new installs outside Program Files keep data next to the program
+    $pf = Join-Path $testRoot 'Program Files'; $legacy = Join-Path $testRoot 'ProgramData\XDisplayAI'; $custom = Join-Path $testRoot 'D\XDisplayAI'
+    Assert-Equal -Expected $legacy -Actual (Resolve-InstallDataRoot -InstallRoot (Join-Path $pf 'XDisplayAI') -DefaultDataRoot $legacy -ProgramFilesRoots @($pf)) -Message 'default install keeps data in ProgramData.'
+    Assert-Equal -Expected (Join-Path $custom 'data') -Actual (Resolve-InstallDataRoot -InstallRoot $custom -DefaultDataRoot $legacy -ProgramFilesRoots @($pf)) -Message 'custom folder puts data next to the program.'
+    Assert-Equal -Expected (Join-Path $testRoot 'Program FilesX\XDisplayAI\data') -Actual (Resolve-InstallDataRoot -InstallRoot (Join-Path $testRoot 'Program FilesX\XDisplayAI') -DefaultDataRoot $legacy -ProgramFilesRoots @($pf, $null)) -Message 'a sibling folder whose name only starts like Program Files is not under it.'
+    New-Item -ItemType Directory -Path $legacy -Force | Out-Null
+    Assert-Equal -Expected $legacy -Actual (Resolve-InstallDataRoot -InstallRoot $custom -DefaultDataRoot $legacy -ProgramFilesRoots @($pf)) -Message 'existing ProgramData data is kept even for a custom folder.'
+    New-Item -ItemType Directory -Path (Join-Path $custom 'data') -Force | Out-Null
+    Assert-Equal -Expected (Join-Path $custom 'data') -Actual (Resolve-InstallDataRoot -InstallRoot $custom -DefaultDataRoot $legacy -ProgramFilesRoots @($pf)) -Message 'existing data next to the program wins.'
+    Remove-Item -LiteralPath (Join-Path $testRoot 'ProgramData'), (Join-Path $testRoot 'D') -Recurse -Force
+
     $noAutoReboot = Get-BootstrapRebootAction -RebootRequired $true -NoAutoReboot:$true -AutomaticRebootCount 0 -InstallerCustomAction:$true
     Assert-Equal -Expected 'persist-wait' -Actual $noAutoReboot.Name -Message 'MSI /norestart reboot-required must persist and wait.'
     Assert-True -Condition $noAutoReboot.Persist -Message 'NoAutoReboot must persist bootstrap state.'

@@ -96,14 +96,34 @@ function Get-BundleMetadata {
     return $script:BundleMetadataCache
 }
 
+function Test-PathUnder {
+    param([string]$Path, [string]$Parent)
+    if ([string]::IsNullOrWhiteSpace($Path) -or [string]::IsNullOrWhiteSpace($Parent)) { return $false }
+    $p = $Path.TrimEnd('\') + '\'; $q = $Parent.TrimEnd('\') + '\'
+    return $p.StartsWith($q, [StringComparison]::OrdinalIgnoreCase)
+}
+
+function Resolve-InstallDataRoot {
+    # The user may pick the install folder. Existing data never moves: an install that already has data keeps it where it is.
+    # A new install under Program Files keeps data in ProgramData (as before); anywhere else (e.g. D:\XDisplayAI) data
+    # lives in <install folder>\data so nothing of it lands on C:.
+    param([Parameter(Mandatory = $true)][string]$InstallRoot, [Parameter(Mandatory = $true)][string]$DefaultDataRoot, [string[]]$ProgramFilesRoots = @($env:ProgramW6432, $env:ProgramFiles))
+    $local = Join-Path $InstallRoot 'data'
+    if (Test-Path -LiteralPath $local -PathType Container) { return $local }
+    if (Test-Path -LiteralPath $DefaultDataRoot -PathType Container) { return $DefaultDataRoot }
+    foreach ($programFiles in $ProgramFilesRoots) { if (Test-PathUnder -Path $InstallRoot -Parent $programFiles) { return $DefaultDataRoot } }
+    return $local
+}
+
 function Get-InstallStateLayout {
     $metadata = Get-BundleMetadata
-    $dataRoot = if ([string]::IsNullOrWhiteSpace([string]$metadata.runtime.dataRoot)) {
+    $defaultDataRoot = if ([string]::IsNullOrWhiteSpace([string]$metadata.runtime.dataRoot)) {
         'C:\ProgramData\XDisplayAI'
     }
     else {
         [string]$metadata.runtime.dataRoot
     }
+    $dataRoot = Resolve-InstallDataRoot -InstallRoot (Get-InstallRoot) -DefaultDataRoot $defaultDataRoot
 
     $configRoot = Join-Path $dataRoot 'config'
     $logsRoot = Join-Path $dataRoot 'logs'
@@ -131,7 +151,17 @@ function Get-InstallStateLayout {
 
 function Initialize-InstallStateDirectories {
     $layout = Get-InstallStateLayout
-    Ensure-Directory -Path $layout.DataRoot
+    if (-not (Test-Path -LiteralPath $layout.DataRoot)) {
+        Ensure-Directory -Path $layout.DataRoot
+        # outside ProgramData the folder would inherit the drive root's ACL (on D:\ every user may modify it, and the
+        # SYSTEM services run code from it): give it exactly the ProgramData ACL instead
+        if ((Test-IsAdministrator) -and -not (Test-PathUnder -Path $layout.DataRoot -Parent $env:ProgramData)) {
+            $acl = Get-Acl -LiteralPath $layout.DataRoot
+            $acl.SetSecurityDescriptorSddlForm((Get-Acl -LiteralPath $env:ProgramData).GetSecurityDescriptorSddlForm('Access'), 'Access')
+            $acl.SetAccessRuleProtection($true, $false)
+            Set-Acl -LiteralPath $layout.DataRoot -AclObject $acl
+        }
+    }
     Ensure-Directory -Path $layout.ConfigRoot
     Ensure-Directory -Path $layout.LogsRoot
     Ensure-Directory -Path $layout.WorkspaceRoot
