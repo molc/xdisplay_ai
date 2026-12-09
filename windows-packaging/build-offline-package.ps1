@@ -10,7 +10,7 @@
     [string]$DistRoot = '',
     [string]$CacheRoot = '',
     [string]$TempRoot = '',
-    [string]$ExpectedClientSha256 = '89709FEC0DF260F532C88BBEFEC9ED44367C4B22B86570A02D24099ED897897F',
+    [string]$ExpectedClientSha256 = '291F7CFACF951C5FE2DFC098ADA524046B021BB08F00517704702D4FA72CED26',
     [string]$ExpectedConverterSha256 = 'F7C50DB87D082DE31A154A123B05FA3D327A4117F7CE5FCD2F5E51CF3D595D36',
     [long]$ExpectedClientBytes = 827927995,
     [long]$ExpectedConverterBytes = 529920,

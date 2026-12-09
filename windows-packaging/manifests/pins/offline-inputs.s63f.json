@@ -86,10 +86,10 @@
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
     "bytes": 827927995,
-    "sha256": "89709FEC0DF260F532C88BBEFEC9ED44367C4B22B86570A02D24099ED897897F",
+    "sha256": "291F7CFACF951C5FE2DFC098ADA524046B021BB08F00517704702D4FA72CED26",
     "builderPath": "T:\\work\\client3fd158a8-compiled",
-    "gitTip": "8ff82642",
-    "note": "client for backend s116: orch/int-6001-s116 beac31fb (has getloadavg, save and font-face fixes) + Windows clone-cleanup retry ce9ceae0",
+    "gitTip": "1bbfd0e7",
+    "note": "client for backend s116: orch/int-6001-s116 beac31fb + Windows clone-cleanup retry ce9ceae0 + close project.json before clone removal 1bbfd0e7",
     "gitBranch": "pkg/int-6001-s116-win"
   },
   "converter": {
