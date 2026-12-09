@@ -43,9 +43,9 @@ Assert-True -Condition ($entrypoint -match '\[switch\]\$VerifyExistingOutputsOnl
 Assert-True -Condition ($entrypoint -match '\[string\]\$WorkRoot') -Message 'The one-click entrypoint must expose -WorkRoot for scarce C:/P: scratch.'
 Assert-True -Condition ($entrypoint -match '\[string\]\$StagingRoot') -Message 'The one-click entrypoint must expose -StagingRoot.'
 Assert-True -Condition ($entrypoint -match '\[string\]\$DistRoot') -Message 'The one-click entrypoint must expose -DistRoot.'
-Assert-True -Condition ($entrypoint -match 'A7D7B3EF638928F3FA797AA6475536CF367639A600C5BB5F9313A78AD4A0612A') -Message 'Cached release must default to the pinned catalogwrite client SHA256.'
+Assert-True -Condition ($entrypoint -match '89709FEC0DF260F532C88BBEFEC9ED44367C4B22B86570A02D24099ED897897F') -Message 'Cached release must default to the pinned catalogwrite client SHA256.'
 Assert-True -Condition ($entrypoint -match 'F7C50DB87D082DE31A154A123B05FA3D327A4117F7CE5FCD2F5E51CF3D595D36') -Message 'Cached release must default to the pinned Converter SHA256.'
-Assert-True -Condition ($entrypoint -match '825476620') -Message 'Cached release must pin catalogwrite Xdisplay.exe size 825476620.'
+Assert-True -Condition ($entrypoint -match '827927995') -Message 'Cached release must pin catalogwrite Xdisplay.exe size 827927995.'
 Assert-True -Condition ($entrypoint -match '529920') -Message 'Cached release must pin Converter.exe size 529920.'
 Assert-True `
     -Condition ($entrypoint -match 'SkipClientBuild' -and $entrypoint -match 'build-xdisplay-from-source' -and $entrypoint -match 'if \(\$SkipClientBuild') `

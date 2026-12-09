@@ -2,7 +2,7 @@
 $out = '\\tsclient\results\xdai\provider-key.txt'; Set-Content $out 'WAITING' -Encoding UTF8
 Add-Type -AssemblyName System.Windows.Forms
 $key = ''
-for ($i = 0; $i -lt 90; $i++) { $c = [System.Windows.Forms.Clipboard]::GetText().Trim(); if ($c -match '^sk-[0-9a-zA-Z]{20,}$') { $key = $c; break }; Start-Sleep 1 }
+for ($i = 0; $i -lt 90; $i++) { $c = [System.Windows.Forms.Clipboard]::GetText().Trim(); if ($c -match '^sk-[0-9A-Za-z._-]{20,}$') { $key = $c; break }; Start-Sleep 1 }
 if (-not $key) { Set-Content $out 'NO_KEY_ON_CLIPBOARD' -Encoding UTF8; exit 1 }
 [System.Windows.Forms.Clipboard]::Clear()
 $body = @{ apiKey = $key; provider = 'bailian'; baseUrl = 'https://dashscope.aliyuncs.com/compatible-mode/v1' } | ConvertTo-Json -Compress

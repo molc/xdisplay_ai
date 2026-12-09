@@ -85,12 +85,12 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 825476620,
-    "sha256": "A7D7B3EF638928F3FA797AA6475536CF367639A600C5BB5F9313A78AD4A0612A",
+    "bytes": 827927995,
+    "sha256": "89709FEC0DF260F532C88BBEFEC9ED44367C4B22B86570A02D24099ED897897F",
     "builderPath": "T:\\work\\client3fd158a8-compiled",
-    "gitTip": "1fc6c400",
-    "note": "client for backend s115: orch/int-6001-s115 218c6190 + Windows getloadavg guard 86f0afc2 + Windows strict font-face check (fix/windows-strict-font-face); c126 Windows gate 8 passed",
-    "gitBranch": "pkg/int-6001-s115-win"
+    "gitTip": "8ff82642",
+    "note": "client for backend s116: orch/int-6001-s116 beac31fb (has getloadavg, save and font-face fixes) + Windows clone-cleanup retry ce9ceae0",
+    "gitBranch": "pkg/int-6001-s116-win"
   },
   "converter": {
     "displayName": "Converter.exe",
