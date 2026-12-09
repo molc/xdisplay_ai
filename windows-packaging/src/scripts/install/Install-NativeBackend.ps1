@@ -104,8 +104,6 @@ function Initialize-NativePostgres {
     param([Parameter(Mandatory = $true)]$Runtime, [Parameter(Mandatory = $true)][int]$Port)
 
     $created = $false
-    Assert-NativeAsciiPath -Path $Runtime.PgData
-    Assert-NativeAsciiPath -Path $Runtime.PgBin
     if (-not (Test-Path -LiteralPath (Join-Path $Runtime.PgData 'PG_VERSION') -PathType Leaf)) {
         Write-Step "初始化本机 PostgreSQL 数据目录：$($Runtime.PgData)"
         if (Test-Path -LiteralPath $Runtime.PgData) {
@@ -320,6 +318,7 @@ Assert-Admin
 Initialize-InstallStateDirectories
 $stateLayout = Get-InstallStateLayout
 $runtime = Get-NativeRuntimeLayout
+Initialize-NativePostgresLinks -Runtime $runtime
 foreach ($required in @($runtime.Python, (Join-Path $runtime.PgBin 'pg_ctl.exe'), $runtime.WinSW, $runtime.RuntimeManifest, $runtime.PackageIdentity)) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "安装目录缺少原生运行时文件：$required。请从完整离线目录重新运行安装。" }
 }

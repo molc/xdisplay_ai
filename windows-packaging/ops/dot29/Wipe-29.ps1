@@ -20,6 +20,7 @@ try{
  # native runtime: Windows services (if the uninstall script was missing or failed) and the OCR model copy
  foreach($svc in @(Get-Service -Name 'XDisplayAI-*' -ErrorAction SilentlyContinue)){ Stop-Service -Name $svc.Name -Force -ErrorAction SilentlyContinue; $prevS=$ErrorActionPreference; $ErrorActionPreference='Continue'; & sc.exe delete $svc.Name 2>&1 | Out-Null; $ErrorActionPreference=$prevS; $r.steps+=@{serviceRemoved=$svc.Name} }
  RemoveTree 'C:\opt\strict-ocr' 'native runtime OCR models'
+ foreach ($l in 'pgsql','pgdata') { $j = "C:\ProgramData\XDisplayAI-pg\$l"; if (Test-Path -LiteralPath $j) { cmd /c "rmdir `"$j`"" | Out-Null } }; Remove-Item 'C:\ProgramData\XDisplayAI-pg' -Force -ErrorAction SilentlyContinue
  Save 'PRODUCT_UNINSTALL_SCRIPT_DONE'
  # 2) Burn uninstall of whatever XDisplay AI bundle is registered
  foreach($b in @($r.regsBefore|Where-Object BundleCachePath)){ if(Test-Path -LiteralPath $b.BundleCachePath){ $p=Start-Process -FilePath $b.BundleCachePath -ArgumentList @('/uninstall','/quiet','/norestart','/log',(Join-Path $logs ('wipe-uninstall-'+$b.DisplayVersion+'-burn.log'))) -PassThru -Wait; $r.steps+=@{burnUninstall=$b.BundleCachePath;exit=$p.ExitCode} } }

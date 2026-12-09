@@ -125,21 +125,23 @@ finally {
     Remove-Item -LiteralPath $hotRoot -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-# --- PostgreSQL under a non-ASCII install folder: the 8.3 short path (ASCII) must reach the same folder ---
-$asciiPath = 'C:\XDAI Custom\XDisplayAI\data\pgdata'
-Assert-True -Condition ((ConvertTo-NativeAsciiPath $asciiPath) -eq $asciiPath) -Message 'ASCII paths pass through unchanged.'
-$unicodeRoot = Join-Path ([IO.Path]::GetTempPath()) ('测试 目录 ' + [guid]::NewGuid().ToString('N').Substring(0, 6))
-New-Item -ItemType Directory -Path $unicodeRoot | Out-Null
+# --- PostgreSQL under a non-ASCII install folder: an ASCII junction reaches the real folder ---
+Assert-True -Condition (Test-NativeAsciiPath 'C:\XDAI Custom\XDisplayAI\data\pgdata') -Message 'ASCII path with a space is ASCII.'
+Assert-True -Condition (-not (Test-NativeAsciiPath 'C:\测试 目录\XDisplayAI\data\pgdata')) -Message 'Chinese path is not ASCII.'
+$scratch = Join-Path ([IO.Path]::GetTempPath()) ('xdai-pglink-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$unicodeTarget = Join-Path $scratch '测试 目录\pgdata'; $asciiLink = Join-Path $scratch 'links\pgdata'
+$pgsqlTarget = Join-Path $scratch 'pgsql'; New-Item -ItemType Directory -Force -Path (Join-Path $pgsqlTarget 'bin') | Out-Null
 try {
-    $converted = ConvertTo-NativeAsciiPath (Join-Path $unicodeRoot 'pgdata')
-    if ($converted -match '^[\x20-\x7E]*$') {
-        Assert-True -Condition ((Resolve-Path -LiteralPath (Split-Path $converted -Parent)).Path -eq (Resolve-Path -LiteralPath $unicodeRoot).Path -or (Test-Path -LiteralPath (Split-Path $converted -Parent))) -Message 'the short path must reach the same folder.'
-    } else {
-        Assert-True -Condition ($converted -eq (Join-Path $unicodeRoot 'pgdata')) -Message 'without 8.3 names the path comes back unchanged (and Assert-NativeAsciiPath refuses it).'
-        $refused = $false; try { Assert-NativeAsciiPath -Path $converted } catch { $refused = $true }
-        Assert-True -Condition $refused -Message 'a non-ASCII PostgreSQL path must be refused with a clear message.'
-    }
-} finally { Remove-Item -LiteralPath $unicodeRoot -Recurse -Force -ErrorAction SilentlyContinue }
+    $fakeRuntime = [pscustomobject]@{ PgBin = (Join-Path $pgsqlTarget 'bin'); PgSqlTarget = $pgsqlTarget; PgData = $asciiLink; PgDataTarget = $unicodeTarget }
+    Initialize-NativePostgresLinks -Runtime $fakeRuntime
+    Initialize-NativePostgresLinks -Runtime $fakeRuntime   # idempotent
+    Set-Content -LiteralPath (Join-Path $asciiLink 'PG_VERSION') -Value '15'
+    Assert-True -Condition (Test-Path -LiteralPath (Join-Path $unicodeTarget 'PG_VERSION')) -Message 'a file written through the ASCII junction must land in the chosen (non-ASCII) folder.'
+    Assert-True -Condition ([string](Get-Item -LiteralPath $asciiLink -Force).LinkType -eq 'Junction') -Message 'the PostgreSQL path must be a junction.'
+} finally {
+    if (Test-Path -LiteralPath $asciiLink) { & cmd.exe /c "rmdir `"$asciiLink`"" | Out-Null }
+    Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction SilentlyContinue
+}
 
 Write-Host 'PASS: Test-NativeRuntime.ps1'
 exit 0

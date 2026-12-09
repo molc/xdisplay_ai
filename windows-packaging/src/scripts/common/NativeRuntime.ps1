@@ -203,30 +203,41 @@ function Test-NativeRuntimeMode {
     return ((Get-PackageRuntimeMode) -eq 'native')
 }
 
-function ConvertTo-NativeAsciiPath {
-    # PostgreSQL on Windows cannot work under a non-ASCII path (initdb: invalid byte sequence for encoding "UTF8", seen with
-    # C:\测试 目录\XDisplayAI on .29, 2026-12-09). Hand it the 8.3 short name of the deepest existing ancestor, which is ASCII
-    # wherever 8.3 names are enabled (the default on the system drive). Returns the path unchanged when that is not possible;
-    # Assert-NativeAsciiPath then refuses with a clear message instead of a half-initialised database.
-    param([Parameter(Mandatory = $true)][string]$Path)
-    if ($Path -match '^[\x20-\x7E]*$') { return $Path }
-    $existing = $Path; $rest = @()
-    while ($existing -and -not (Test-Path -LiteralPath $existing)) { $rest = @(Split-Path -Path $existing -Leaf) + $rest; $existing = Split-Path -Path $existing -Parent }
-    if (-not $existing) { return $Path }
-    try {
-        $fso = New-Object -ComObject Scripting.FileSystemObject
-        $short = if (Test-Path -LiteralPath $existing -PathType Container) { $fso.GetFolder($existing).ShortPath } else { $fso.GetFile($existing).ShortPath }
-    } catch { return $Path }
-    foreach ($part in $rest) { $short = Join-Path $short $part }
-    if ($short -match '^[\x20-\x7E]*$') { return $short }
-    return $Path
+function Test-NativeAsciiPath {
+    param([string]$Path)
+    return $Path -match '^[\x20-\x7E]*$'
 }
 
-function Assert-NativeAsciiPath {
-    param([Parameter(Mandatory = $true)][string]$Path)
-    if ($Path -notmatch '^[\x20-\x7E]*$') {
-        throw "安装目录含中文等非英文字符，且这块磁盘没有启用 8.3 短文件名，本机数据库（PostgreSQL）无法使用这个目录：$Path。请卸载后安装到纯英文路径（例如 D:\XDisplayAI）。"
+function Get-NativePostgresLinkRoot {
+    # PostgreSQL on Windows cannot work under a non-ASCII path (initdb: invalid byte sequence for encoding "UTF8", seen with
+    # C:\测试 目录\XDisplayAI on .29, 2026-12-09), and 8.3 short names keep the Chinese characters on a Chinese system. Under
+    # such a folder PostgreSQL is handed ASCII directory junctions here, pointing at the real folders (data stays where chosen).
+    return Join-Path $env:ProgramData 'XDisplayAI-pg'
+}
+
+function Initialize-NativePostgresLinks {
+    param([Parameter(Mandatory = $true)]$Runtime)
+    foreach ($pair in @(@{ Link = (Split-Path -Path $Runtime.PgBin -Parent); Target = $Runtime.PgSqlTarget },
+                        @{ Link = $Runtime.PgData; Target = $Runtime.PgDataTarget })) {
+        if ($pair.Link -eq $pair.Target) { continue }
+        New-Item -ItemType Directory -Force -Path $pair.Target | Out-Null
+        New-Item -ItemType Directory -Force -Path (Split-Path -Path $pair.Link -Parent) | Out-Null
+        $item = Get-Item -LiteralPath $pair.Link -Force -ErrorAction SilentlyContinue
+        if ($null -ne $item -and [string]$item.LinkType -eq 'Junction' -and ([string]$item.Target).TrimEnd('\') -ieq $pair.Target.TrimEnd('\')) { continue }
+        if ($null -ne $item) { & cmd.exe /c "rmdir `"$($pair.Link)`"" 2>&1 | Out-Null }   # a stale junction or empty folder; never recursive
+        $made = & cmd.exe /c "mklink /J `"$($pair.Link)`" `"$($pair.Target)`"" 2>&1
+        if ($LASTEXITCODE -ne 0) { throw "无法为本机数据库建立英文路径联接 $($pair.Link) -> $($pair.Target)：$made" }
     }
+}
+
+function Remove-NativePostgresLinks {
+    $root = Get-NativePostgresLinkRoot
+    if (-not (Test-Path -LiteralPath $root)) { return }
+    foreach ($name in 'pgsql', 'pgdata') {
+        $link = Join-Path $root $name
+        if (Test-Path -LiteralPath $link) { & cmd.exe /c "rmdir `"$link`"" 2>&1 | Out-Null }   # removes the junction only
+    }
+    Remove-Item -LiteralPath $root -Force -ErrorAction SilentlyContinue
 }
 
 function Get-NativeRuntimeLayout {
@@ -237,7 +248,8 @@ function Get-NativeRuntimeLayout {
     return [pscustomobject]@{
         RuntimeRoot = $runtimeRoot
         Python = Join-Path $runtimeRoot 'python\python.exe'
-        PgBin = ConvertTo-NativeAsciiPath (Join-Path $runtimeRoot 'pgsql\bin')
+        PgSqlTarget = Join-Path $runtimeRoot 'pgsql'
+        PgBin = $(if (Test-NativeAsciiPath (Join-Path $runtimeRoot 'pgsql')) { Join-Path $runtimeRoot 'pgsql\bin' } else { Join-Path (Get-NativePostgresLinkRoot) 'pgsql\bin' })
         Browsers = Join-Path $runtimeRoot 'browsers'
         WinSW = Join-Path $runtimeRoot 'winsw\WinSW-x64.exe'
         OcrModels = Join-Path $runtimeRoot 'ocr-models'
@@ -245,7 +257,8 @@ function Get-NativeRuntimeLayout {
         RuntimeManifest = Join-Path $runtimeRoot 'native-runtime.json'
         PackageIdentity = Join-Path $installRoot 'metadata\package-identity.json'
         AppDataRoot = Join-Path $state.DataRoot 'data'
-        PgData = ConvertTo-NativeAsciiPath (Join-Path $state.DataRoot 'pgdata')
+        PgDataTarget = Join-Path $state.DataRoot 'pgdata'
+        PgData = $(if (Test-NativeAsciiPath (Join-Path $state.DataRoot 'pgdata')) { Join-Path $state.DataRoot 'pgdata' } else { Join-Path (Get-NativePostgresLinkRoot) 'pgdata' })
         ServicesRoot = Join-Path $state.DataRoot 'services'
         ServiceLogs = Join-Path $state.LogsRoot 'services'
         InstallRecord = Join-Path $state.ConfigRoot 'native-install.json'

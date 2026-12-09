@@ -49,6 +49,7 @@ function Remove-NativeServices {
         & sc.exe delete $nativeRuntime.PostgresService 2>&1 | Out-Null
         $ErrorActionPreference = $previous
     }
+    Remove-NativePostgresLinks
 }
 
 function Get-RegisteredPayloadProductCount {
