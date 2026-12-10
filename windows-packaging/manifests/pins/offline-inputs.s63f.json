@@ -4,11 +4,11 @@
   "backend": {
     "repo": "https://github.com/molc/ai_orchestration",
     "branch": "codex/page-engineering-redesign",
-    "requiredRevisionPrefix": "61b04e275",
-    "requiredRevisionFull": "61b04e27511c64470d4ec1107746c6ffb634dbe1",
-    "requiredTag": "pkg/s116-win3",
+    "requiredRevisionPrefix": "21cbb4787",
+    "requiredRevisionFull": "21cbb4787e8c516fd75f3954864269669b5272aa",
+    "requiredTag": "pkg/s117-win1",
     "sourceArchiveSha256": "8906618EC0FE86ECE70D61AAFD011B6F5D20E8AA5EB838ABAFA9146D5A63B7CF",
-    "appTree": "pkg/s116-win3 61b04e275 (previous pin pkg/s116-win2 1bae9dfb1); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
+    "appTree": "pkg/s117-win1 21cbb4787 (previous pin pkg/s116-win3 61b04e275); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
     "noDataMigrations": true,
     "migrations": [
       "0001_init.sql",
@@ -61,7 +61,7 @@
       "docker/strict-ocr"
     ],
     "companionTags": [
-      "orches/orchestration-app:s115-61b04e275",
+      "orches/orchestration-app:s115-21cbb4787",
       "orches/orchestration-app:latest"
     ],
     "embeddingPgRedis": "unproven for s63f until inspect of Dockerfile.embedding + scripts/embedding_http_service.py / compose image ids; historical tars in offline-inputs.0.1.4.json are not proof",
@@ -99,7 +99,7 @@
     "builderPath": "P:\\converter-fix-10b7\\bin",
     "note": "c-181 converter white-window lineage retained as Word-fix superset; not c180 mail bytes."
   },
-  "promptPins": "sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.24,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.6,turn_reader:v1.3,behavior_reader:v1.0,strict_designation_reader:v1.0,attachment_reader:v1.2,page_edit_reader:v1.1,edit_part_reader:v1.0",
+  "promptPins": "sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.25,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.6,turn_reader:v1.8,behavior_reader:v1.0,strict_designation_reader:v1.1,attachment_reader:v1.2,page_edit_reader:v1.1,edit_part_reader:v1.0",
   "authorAgentPromptPins": "intent_extractor:v2.24,read_display_declarer:v1.15,write_action_declarer:v1.10,write_action_declarer_link:v1.10,sketch_interpreter:v4.0",
   "browserSolverPageHtmlPromptVersion": "v24",
   "browserSolverEngineeringStylesheetContractVersion": "v7",
