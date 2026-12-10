@@ -85,12 +85,12 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 827924160,
-    "sha256": "9BBA977FD507D47E105F5A540623E31BE149E96B6A7EEAA40F126EA9E042DEAD",
-    "builderPath": "T:\\work\\client3fd158a8-compiled",
-    "gitTip": "28f3663a",
-    "note": "client for backend s116: orch/int-6001-s116 beac31fb + Windows fixes (clone cleanup, journal dir fsync, one-pass audit: reopen cleanup, exe hash once, rollback skips identical, .prev retry, manifest noise, child TEMP, file URL)",
-    "gitBranch": "pkg/int-6001-s116-win"
+    "bytes": 828912763,
+    "sha256": "A648E0DB98E93240A092F5BF6F2DADA5E92D661DF4F13ACE9843EED82AF3E8E7",
+    "builderPath": "T:\\work\\clientS117-compiled\\Xdisplay.exe",
+    "gitTip": "a91081d8",
+    "note": "orch/int-6001-s117 9859001c (c-520/521/522) + Windows fixes (strict clone/journal/restore), incremental build from 28f3663a",
+    "gitBranch": "pkg/int-6001-s117-win"
   },
   "converter": {
     "displayName": "Converter.exe",
