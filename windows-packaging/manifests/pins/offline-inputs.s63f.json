@@ -85,12 +85,12 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 828939818,
-    "sha256": "6F6492C1176D297D7551CFFE4F9DFBCABDD2E18D680186D7DF33DE56F2AF368C",
-    "builderPath": "T:\\work\\clientS117b-compiled\\Xdisplay.exe",
-    "gitTip": "d817318b",
-    "note": "s117 client + Windows fixes + re-read server capabilities after the provider key is saved (stale 服务端版本旧 / pin_mismatch)",
-    "gitBranch": "pkg/int-6001-s117-win"
+    "bytes": 831264287,
+    "sha256": "0ED12C61B20469085E6E9595EB6B834B7681973D0AA4F8D7F106A9B7777C2194",
+    "builderPath": "T:\\work\\xdisplay-57b0b82e\\bin\\Xdisplay.exe",
+    "gitTip": "53d4c5c3",
+    "note": "s119 增量客户端（orch/int-6001-s119 53d4c5c3），即 .29 上验收用的 Xdisplay.exe",
+    "gitBranch": "orch/int-6001-s119"
   },
   "converter": {
     "displayName": "Converter.exe",
