@@ -351,6 +351,9 @@ Write-EnvFile -Path $stateLayout.RuntimeEnvFile -Entries $runtimeEntries
 foreach ($dir in @($runtime.AppDataRoot, (Join-Path $runtime.AppDataRoot 'logs'), (Join-Path $runtime.AppDataRoot 'xdisplay_images'), (Join-Path $runtime.AppDataRoot 'strict_probe\evidence'), $runtime.ServiceLogs)) { Ensure-Directory -Path $dir }
 $backendEntries = Read-EnvFile -Path $stateLayout.BackendEnvFile
 $backendEntries = Merge-EnvEntries -Defaults $backendEntries -Existing @{} -ForceEntries (Get-NativeBackendEnvForceEntries -AppDataRoot $runtime.AppDataRoot -PostgresPort $postgresPort -AppPort $appPort) -DropKeys @(@(Get-RetiredBackendEnvKeys) + @(Get-NativeBackendEnvDropKeys))
+# The strict ground model (LaMa, s126 30-742) ships in the runtime; the backend reads data/models/ relative to its working
+# directory unless told where it is. Without the file the backend keeps its previous fill.
+if (Test-Path -LiteralPath $runtime.GroundModel) { $backendEntries['XDISPLAY_AI_STRICT_GROUND_MODEL_PATH'] = ConvertTo-NativeEnvPath -Path $runtime.GroundModel }
 Write-EnvFile -Path $stateLayout.BackendEnvFile -Entries $backendEntries
 Write-Step '已写入原生运行时基础设施配置（数据库、数据目录、无 Redis）；LLM/业务配置保持不变。'
 

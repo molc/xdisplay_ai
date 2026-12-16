@@ -253,6 +253,7 @@ function Get-NativeRuntimeLayout {
         Browsers = Join-Path $runtimeRoot 'browsers'
         WinSW = Join-Path $runtimeRoot 'winsw\WinSW-x64.exe'
         OcrModels = Join-Path $runtimeRoot 'ocr-models'
+        GroundModel = Join-Path $runtimeRoot 'ground-models\lama_fp32.onnx'
         Migrations = Join-Path $runtimeRoot 'migrations'
         RuntimeManifest = Join-Path $runtimeRoot 'native-runtime.json'
         PackageIdentity = Join-Path $installRoot 'metadata\package-identity.json'

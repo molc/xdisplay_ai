@@ -740,6 +740,20 @@ function Assert-NativeOcrModels {
     }
 }
 
+function Assert-NativeGroundModel {
+    # s126 (30-742) mends text-erased photo ground with LaMa when data/models/lama_fp32.onnx is there and matches the sha the
+    # backend pins; a missing or different file silently falls back, so the package proves it carries the pinned one.
+    param([Parameter(Mandatory = $true)][string]$NativeRoot, [Parameter(Mandatory = $true)][string]$BackendSource)
+    $modelSource = Join-Path $BackendSource 'app\strict_ground_model.py'
+    if (-not (Test-Path -LiteralPath $modelSource)) { return }
+    $pin = [regex]::Match((Get-Content -LiteralPath $modelSource -Raw), 'WEIGHTS_SHA256\s*=\s*"([0-9a-f]{64})"').Groups[1].Value
+    if (-not $pin) { throw 'app/strict_ground_model.py names no WEIGHTS_SHA256.' }
+    $path = Join-Path $NativeRoot 'ground-models\lama_fp32.onnx'
+    if (-not (Test-Path -LiteralPath $path)) { throw "native runtime lacks ground-models/lama_fp32.onnx (the backend pins $pin)." }
+    $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actual -ne $pin) { throw "native runtime ground-models/lama_fp32.onnx is $actual, the backend pins $pin." }
+}
+
 function Assert-NativeRuntimeInputs {
     param(
         [Parameter(Mandatory = $true)][string]$NativeRoot,
@@ -873,6 +887,7 @@ function Assert-ExistingBackendInputs {
     if ($native) {
         Assert-NativeRuntimeInputs -NativeRoot (Get-InputsRelativePath -Root $InputsRoot -RelativePath 'runtime/native') -Pins $manifest.nativeRuntime
         Assert-NativeOcrModels -OcrRoot (Get-InputsRelativePath -Root $InputsRoot -RelativePath 'runtime/native/ocr-models') -BackendSource $sourceRoot
+        Assert-NativeGroundModel -NativeRoot (Get-InputsRelativePath -Root $InputsRoot -RelativePath 'runtime/native') -BackendSource $sourceRoot
     }
     else {
     $appTarPath = Get-InputsRelativePath -Root $InputsRoot -RelativePath 'backend/images/orches_orchestration-app_latest.tar'
