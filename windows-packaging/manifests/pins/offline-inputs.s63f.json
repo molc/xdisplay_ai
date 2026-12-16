@@ -85,12 +85,12 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 831264287,
-    "sha256": "0ED12C61B20469085E6E9595EB6B834B7681973D0AA4F8D7F106A9B7777C2194",
-    "builderPath": "T:\\work\\xdisplay-57b0b82e\\bin\\Xdisplay.exe",
-    "gitTip": "53d4c5c3",
-    "note": "s119 增量客户端（orch/int-6001-s119 53d4c5c3），即 .29 上验收用的 Xdisplay.exe",
-    "gitBranch": "orch/int-6001-s119"
+    "bytes": 837323507,
+    "sha256": "9307A9CF26E65994083F81DDD34D5BA81EB3DB8D3FC55690F13C4217A3A3C713",
+    "builderPath": "T:\\work\\clientS126-compiled\\Xdisplay.exe",
+    "gitTip": "5bdb2efb",
+    "note": "orch/int-6001-s126 5bdb2efb (s125 client + c-547..c-558; packaging-line Windows fixes already merged in s118), incremental build from the s119 tree",
+    "gitBranch": "orch/int-6001-s126"
   },
   "converter": {
     "displayName": "Converter.exe",
@@ -195,11 +195,11 @@
   "historicalPrereqPinsFile": "offline-inputs.0.1.4.json",
   "nativeRuntime": {
     "schema": "xdisplayai.native-runtime/1",
-    "treeSha256": "32a8cd93d570a0438ee27ae2fce03b8e14b4a201801911cd7755e952588a74f0",
-    "fileCount": 10009,
-    "totalBytes": 852175488,
+    "treeSha256": "717c68c536274b3a47efb0da34850fd8f4dbcbfa6e0041bb00e1e048178366de",
+    "fileCount": 10010,
+    "totalBytes": 1060220304,
     "kitManifestSha256": "c53384c127f95d3ee85e47638da5ad74742e96bca4ff3398b1855261aeab0b39",
-    "builtBy": "ops/nodocker/Prepare-NativeRuntime.ps1 on win11-wsl2-builder 2026-11-25; 2026-12-09 ocr-models + the two script-recognition (latin) artifacts the kit had left out",
+    "builtBy": "ops/nodocker/Prepare-NativeRuntime.ps1 on win11-wsl2-builder 2026-11-25; 2026-12-09 ocr-models + the two script-recognition (latin) artifacts the kit had left out; 2026-12-16 ground-models/lama_fp32.onnx (s126 30-742, sha 1faef530…, 208,044,816 bytes, from .21 data/models)",
     "components": {
       "python": "3.11.9 embeddable amd64",
       "postgresql": "15.13-1 (EDB binaries, bin/lib/share)",
