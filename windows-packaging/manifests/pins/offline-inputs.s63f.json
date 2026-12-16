@@ -4,11 +4,11 @@
   "backend": {
     "repo": "https://github.com/molc/ai_orchestration",
     "branch": "codex/page-engineering-redesign",
-    "requiredRevisionPrefix": "07d3e3105",
-    "requiredRevisionFull": "07d3e3105bb6d3fbb61fc0d60390920062452092",
-    "requiredTag": "prod/s119",
+    "requiredRevisionPrefix": "ac6be4777",
+    "requiredRevisionFull": "ac6be47777b83728c85e1452a524f6fbbaf3ad31",
+    "requiredTag": "prod/s126",
     "sourceArchiveSha256": "8906618EC0FE86ECE70D61AAFD011B6F5D20E8AA5EB838ABAFA9146D5A63B7CF",
-    "appTree": "prod/s119 07d3e3105 (previous pin pkg/s117-win1 21cbb4787); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
+    "appTree": "prod/s126 ac6be4777 (previous pin prod/s119 07d3e3105); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
     "noDataMigrations": true,
     "migrations": [
       "0001_init.sql",
@@ -61,7 +61,7 @@
       "docker/strict-ocr"
     ],
     "companionTags": [
-      "orches/orchestration-app:s119-07d3e3105",
+      "orches/orchestration-app:s126-ac6be4777",
       "orches/orchestration-app:latest"
     ],
     "embeddingPgRedis": "unproven for s63f until inspect of Dockerfile.embedding + scripts/embedding_http_service.py / compose image ids; historical tars in offline-inputs.0.1.4.json are not proof",
@@ -99,9 +99,9 @@
     "builderPath": "P:\\converter-fix-10b7\\bin",
     "note": "c-181 converter white-window lineage retained as Word-fix superset; not c180 mail bytes."
   },
-  "promptPins": "sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.25,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.6,turn_reader:v1.9,behavior_reader:v1.0,strict_designation_reader:v1.1,attachment_reader:v1.2,page_edit_reader:v1.1,edit_part_reader:v1.0",
+  "promptPins": "sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.26,write_action_declarer:v1.10,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.15,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.7,turn_reader:v1.19,behavior_reader:v1.0,strict_designation_reader:v1.1,attachment_reader:v1.2,page_edit_reader:v1.1,edit_part_reader:v1.0,display_pairing_reader:v1.0,screen_reader:v1.0",
   "authorAgentPromptPins": "intent_extractor:v2.24,read_display_declarer:v1.15,write_action_declarer:v1.10,write_action_declarer_link:v1.10,sketch_interpreter:v4.0",
-  "browserSolverPageHtmlPromptVersion": "v24",
+  "browserSolverPageHtmlPromptVersion": "v27",
   "browserSolverEngineeringStylesheetContractVersion": "v7",
   "rejectedTruncatedPromptPins": "intent_extractor:v2.24,PAGE_HTML:v19,read_display_declarer:v1.15,write_action_declarer:v1.10,write_action_declarer_link:v1.8,sketch_interpreter:v4.0,STYLESHEET:v6",
   "promptPinNote": "s70: these are the backend code defaults, recorded for audit only; the installer writes none of them into .env and removes old overrides (retiredEnvKeys).",
