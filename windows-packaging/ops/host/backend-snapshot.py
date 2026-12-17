@@ -91,7 +91,29 @@ def settings_defaults(backend, rev):
                 found[node.target.id] = ast.literal_eval(value)
             except ValueError:
                 pass
+    if 'prompt_versions' not in found:   # s127 (30-758): default_prompt_versions() = the one v*.md per role in app/prompts
+        found['prompt_versions'] = prompt_pins_default(backend, rev)
     return found['prompt_versions'], found['browser_solver_page_html_prompt_version'], found['browser_solver_engineering_stylesheet_contract_version']
+
+
+def prompt_pins_default(backend, rev):
+    """app/prompt_pins.py default_prompt_versions() at `rev`: ROLES in order, CHOSEN_AMONG_SEVERAL or the role's only v*.md."""
+    consts = {}
+    for node in ast.parse(git(backend, 'show', f'{rev}:app/prompt_pins.py')).body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+            try:
+                consts[node.targets[0].id] = ast.literal_eval(node.value)
+            except ValueError:
+                pass
+    names = git(backend, 'ls-tree', '-r', '--name-only', rev, 'app/prompts').split()
+    pins = []
+    for role in consts['ROLES']:
+        seen = sorted(n.rsplit('/', 1)[1][:-3] for n in names if re.fullmatch(rf'app/prompts/{role}/v[^/]*\.md', n))
+        chosen = consts['CHOSEN_AMONG_SEVERAL'].get(role)
+        if not chosen and len(seen) != 1:
+            sys.exit(f'prompt role {role} must have exactly one v*.md at {rev}, found {seen}')
+        pins.append(f'{role}:{chosen or seen[0]}')
+    return ','.join(pins)
 
 
 def tracked_files():

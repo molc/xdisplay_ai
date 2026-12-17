@@ -427,7 +427,7 @@ function Get-EmbeddingRuntimeFingerprintPaths {
 
 function Get-S63fAppImageCompanionTags {
     return @(
-        'orches/orchestration-app:s126-ac6be4777',
+        'orches/orchestration-app:s127-51f5205d7',
         'orches/orchestration-app:latest'
     )
 }
