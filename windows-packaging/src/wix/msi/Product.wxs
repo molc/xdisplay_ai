@@ -8,7 +8,10 @@
       UpgradeCode="$(var.UpgradeCode)"
       Scope="perMachine">
     <Launch Condition="VersionNT64" Message="仅支持 64 位 Windows。" />
-    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <!-- Every rN of one release shares ProductVersion (0.1.4): without AllowSameVersionUpgrades the old MSI stays installed
+         until Burn drops the old bundle after us, so its retired seed files (r35: write_action_declarer/v1.10.md) are still
+         on disk when RunBootstrapAfterInstall syncs the workspace and s127's backend refuses to import. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate
         EmbedCab="no"
         CabinetTemplate="xdp{0}.cab"
