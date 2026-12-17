@@ -85,12 +85,12 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 837323507,
-    "sha256": "9307A9CF26E65994083F81DDD34D5BA81EB3DB8D3FC55690F13C4217A3A3C713",
-    "builderPath": "T:\\work\\clientS126-compiled\\Xdisplay.exe",
-    "gitTip": "5bdb2efb",
-    "note": "orch/int-6001-s126 5bdb2efb (s125 client + c-547..c-558; packaging-line Windows fixes already merged in s118), incremental build from the s119 tree",
-    "gitBranch": "orch/int-6001-s126"
+    "bytes": 840397192,
+    "sha256": "F732D9439FC402F4A20554272FB1B74C8168B8CFAF2766B7EBDCF7F07F8A361C",
+    "builderPath": "T:\\work\\clientS127-compiled",
+    "gitTip": "285ff725",
+    "note": "s127: orch/int-6001-s127 285ff725 = s126 client 5bdb2efb + c-559..c-567 (22 src/Service_AI files, incremental build on the builder)",
+    "gitBranch": "orch/int-6001-s127"
   },
   "converter": {
     "displayName": "Converter.exe",
