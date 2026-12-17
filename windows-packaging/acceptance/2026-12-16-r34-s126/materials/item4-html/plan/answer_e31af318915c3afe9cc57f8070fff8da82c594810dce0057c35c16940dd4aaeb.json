@@ -1,0 +1,1 @@
+{"schema": "archived-vision-answer/v1", "agent": "screen_reader", "version": "v1.0", "model": "qwen3.8-max", "answer": "{\"texts\": [], \"groups\": [{\"kind\": \"options\", \"parts\": [\"p10\", \"p11\", \"p12\", \"p13\", \"p14\"], \"of\": []}]}"}

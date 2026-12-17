@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta name="authored-token-version" content="1"><style id="xd-skeleton-flex-defaults">@layer{:where(.xd-page > *){flex:0 0 auto}}</style><meta name="surface-contrast" content="--panel #ffffff #d1d1d1">
+<meta charset="utf-8">
+<title>AL 3000 储能系统</title>
+<style id="engineering">
+:root{
+  --bg:#e9eef4;
+  --panel:#d1d1d1;
+  --text:#1b2a38;
+  --text-muted:#5c6f80;
+  --accent:#0f6fb8;
+  --danger:#c0392b;
+  --warn:#b7791f;
+  --ok:#1e8e5a;
+  --font:-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+  --radius:8px;
+  --fs-title:28px;
+  --fs-body:20px;
+  --fs-caption:16px;
+  --fs-value:32px;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);}
+.card{background:var(--panel);border-radius:var(--radius);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.title-text{color:var(--accent);font-size:var(--fs-title);font-weight:700;}
+.body-text{color:var(--text);font-size:var(--fs-body);font-weight:600;}
+.value-text{color:var(--accent);font-size:var(--fs-value);font-weight:700;font-variant-numeric:tabular-nums;}
+.nav-key{background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:var(--radius);font-size:var(--fs-body);font-weight:600;}
+.user-text{color:var(--text-muted);font-size:var(--fs-body);}
+.panel-box{background:var(--panel);border:2px solid var(--accent);border-radius:var(--radius);color:var(--accent);font-size:var(--fs-body);font-weight:700;}
+.status-ok{color:var(--ok);font-size:var(--fs-body);font-weight:600;}
+.status-warn{color:var(--warn);font-size:var(--fs-body);font-weight:600;}
+.status-danger{color:var(--danger);font-size:var(--fs-body);font-weight:600;}
+.status-idle{color:var(--text-muted);font-size:var(--fs-body);font-weight:600;}
+.curve-label{color:var(--text);font-size:var(--fs-body);font-weight:700;}
+.icon-art{color:var(--text-muted);}
+svg{fill:none;stroke:currentColor;stroke-width:1.5;}
+</style>
+<style id="engineering-ext">
+.xd-page{background:var(--bg);}
+.slot-fill{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;}
+.slot-left{justify-content:flex-start;}
+.stat-card{padding:2px 4px;line-height:1.15;text-align:center;flex-direction:column;}
+.nav-key{cursor:pointer;padding:0;line-height:1;}
+.user-stack{flex-direction:column;line-height:1.05;text-align:center;}
+.box-tag{letter-spacing:.5px;}
+.ind-row{gap:4px;}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;}
+.dot-ok{background:var(--ok);}
+.dot-warn{background:var(--warn);}
+.dot-idle{background:var(--text-muted);}
+.head-band{position:absolute;left:16px;top:8px;width:768px;height:60px;background:var(--panel);border-radius:var(--radius);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.col-left{position:absolute;left:28px;top:80px;width:236px;height:222px;background:var(--panel);border-radius:var(--radius);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.col-mid{position:absolute;left:276px;top:80px;width:268px;height:252px;background:var(--panel);border-radius:var(--radius);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.col-right{position:absolute;left:556px;top:80px;width:216px;height:206px;background:var(--panel);border-radius:var(--radius);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.curve-strip{position:absolute;left:16px;top:336px;width:768px;height:128px;background:var(--panel);border-radius:var(--radius);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.curve-art-a{position:absolute;left:32px;top:374px;width:220px;height:80px;color:var(--accent);}
+.curve-art-b{position:absolute;left:292px;top:378px;width:220px;height:76px;color:var(--ok);}
+.curve-art-c{position:absolute;left:560px;top:374px;width:212px;height:80px;color:var(--warn);}
+.divider-v{position:absolute;top:348px;width:1px;height:104px;background:var(--text-muted);opacity:.35;}
+.dv1{left:272px;}
+.dv2{left:536px;}
+.back-cell{position:absolute;left:400px;top=60px;}
+.back-wrap{position:absolute;left:400px;top:60px;width:133px;height:60px;display:flex;align-items:center;justify-content:center;}
+.back-key{width:120px;height:48px;display:flex;align-items:center;justify-content:center;gap:6px;}
+</style>
+<style id="xd-skeleton">
+.xd-page{width:800px !important;height:480px !important;box-sizing:border-box !important;border:0 !important;padding:16px !important;display:flex !important;flex-direction:column !important;gap:13px !important;overflow:hidden !important;margin:0 !important;position:relative !important;--xd-min-scale:0.8000;--xd-caption-line:23}
+.xd-page:has(> .xd-fill){height:auto !important;min-height:480px !important;max-height:480px !important}
+.xd-page > *{min-height:0 !important;box-sizing:border-box !important}
+:where(.xd-page > *){position:relative}
+.xd-fill{flex:1 1 0 !important;min-height:0 !important;box-sizing:border-box !important;position:relative !important;overflow:hidden !important}
+.xd-fill *:where(:not([data-xd-out-of-flow],canvas,img,svg)){min-height:min-content !important}
+.xd-series{min-height:min-content !important;overflow:hidden !important;position:relative !important}
+.xd-fill [data-comp="image"]{flex:1 1 0 !important;min-height:0 !important;min-width:0 !important;overflow:hidden !important}
+.xd-fill [data-comp="image"] > img,.xd-fill [data-comp="image"] > svg{max-width:100% !important;max-height:100% !important;object-fit:contain !important}
+.xd-series > *{min-height:min-content !important;min-width:0 !important}
+.xd-page > [data-slot="sketch_system_title"]{position:absolute !important;left:56px !important;top:24px !important;width:248px !important;height:34px !important;margin:0 !important;z-index:1 !important}
+.xd-page > [data-slot="sketch_nav_home"]{position:absolute !important;left:312px !important;top:29px !important;width:64px !important;height:29px !important;margin:0 !important;z-index:15 !important}
+.xd-page > [data-slot="sketch_nav_device_monitor"]{position:absolute !important;left:384px !important;top:29px !important;width:88px !important;height:29px !important;margin:0 !important;z-index:10 !important}
+.xd-page > [data-slot="sketch_nav_curve_report"]{position:absolute !important;left:480px !important;top:29px !important;width:88px !important;height:29px !important;margin:0 !important;z-index:11 !important}
+.xd-page > [data-slot="sketch_nav_strategy"]{position:absolute !important;left:576px !important;top:29px !important;width:56px !important;height:29px !important;margin:0 !important;z-index:16 !important}
+.xd-page > [data-slot="sketch_nav_history_event"]{position:absolute !important;left:640px !important;top:29px !important;width:88px !important;height:29px !important;margin:0 !important;z-index:12 !important}
+.xd-page > [data-slot="sketch_user_icon"]{position:absolute !important;left:672px !important;top:10px !important;width:32px !important;height:19px !important;margin:0 !important;z-index:38 !important}
+.xd-page > [data-slot="sketch_user_status"]{position:absolute !important;left:708px !important;top:12px !important;width:32px !important;height:50px !important;margin:0 !important;z-index:17 !important}
+.xd-page > [data-slot="sketch_daily_revenue"]{position:absolute !important;left:48px !important;top:91px !important;width:72px !important;height:53px !important;margin:0 !important;z-index:4 !important}
+.xd-page > [data-slot="sketch_total_revenue"]{position:absolute !important;left:176px !important;top:91px !important;width:72px !important;height:53px !important;margin:0 !important;z-index:5 !important}
+.xd-page > [data-slot="sketch_daily_charge_kwh"]{position:absolute !important;left:44px !important;top:163px !important;width:76px !important;height:53px !important;margin:0 !important;z-index:2 !important}
+.xd-page > [data-slot="sketch_total_charge_kwh"]{position:absolute !important;left:176px !important;top:163px !important;width:72px !important;height:53px !important;margin:0 !important;z-index:6 !important}
+.xd-page > [data-slot="sketch_daily_discharge_kwh"]{position:absolute !important;left:44px !important;top:235px !important;width:76px !important;height:53px !important;margin:0 !important;z-index:3 !important}
+.xd-page > [data-slot="sketch_total_discharge_kwh"]{position:absolute !important;left:176px !important;top:235px !important;width:72px !important;height:53px !important;margin:0 !important;z-index:7 !important}
+.xd-page > [data-slot="sketch_pcs_power_curve_label"]{position:absolute !important;left:32px !important;top:341px !important;width:104px !important;height:29px !important;margin:0 !important;z-index:8 !important}
+.xd-page > [data-slot="sketch_voltage_value"]{position:absolute !important;left:284px !important;top:110px !important;width:52px !important;height:24px !important;margin:0 !important;z-index:25 !important}
+.xd-page > [data-slot="sketch_current_value"]{position:absolute !important;left:448px !important;top:120px !important;width:40px !important;height:19px !important;margin:0 !important;z-index:34 !important}
+.xd-page > [data-slot="sketch_power_value"]{position:absolute !important;left:448px !important;top:144px !important;width:52px !important;height:19px !important;margin:0 !important;z-index:31 !important}
+.xd-page > [data-slot="sketch_work_status_label"]{position:absolute !important;left:296px !important;top:168px !important;width:64px !important;height:19px !important;margin:0 !important;z-index:26 !important}
+.xd-page > [data-slot="sketch_work_status_value"]{position:absolute !important;left:364px !important;top:168px !important;width:36px !important;height:19px !important;margin:0 !important;z-index:36 !important}
+.xd-page > [data-slot="sketch_pcs_box"]{position:absolute !important;left:380px !important;top:202px !important;width:60px !important;height:24px !important;margin:0 !important;z-index:22 !important}
+.xd-page > [data-slot="sketch_battery_status_label"]{position:absolute !important;left:296px !important;top:216px !important;width:64px !important;height:24px !important;margin:0 !important;z-index:19 !important}
+.xd-page > [data-slot="sketch_charge_indicator"]{position:absolute !important;left:324px !important;top:245px !important;width:56px !important;height:19px !important;margin:0 !important;z-index:28 !important}
+.xd-page > [data-slot="sketch_discharge_indicator"]{position:absolute !important;left:324px !important;top:274px !important;width:56px !important;height:19px !important;margin:0 !important;z-index:29 !important}
+.xd-page > [data-slot="sketch_standby_indicator"]{position:absolute !important;left:324px !important;top:302px !important;width:56px !important;height:20px !important;margin:0 !important;z-index:30 !important}
+.xd-page > [data-slot="sketch_bms_box"]{position:absolute !important;left:404px !important;top:250px !important;width:56px !important;height:28px !important;margin:0 !important;z-index:18 !important}
+.xd-page > [data-slot="sketch_battery_box"]{position:absolute !important;left:404px !important;top:283px !important;width:56px !important;height:34px !important;margin:0 !important;z-index:14 !important}
+.xd-page > [data-slot="sketch_soc_value"]{position:absolute !important;left:472px !important;top:254px !important;width:56px !important;height:24px !important;margin:0 !important;z-index:24 !important}
+.xd-page > [data-slot="sketch_battery_curve_label"]{position:absolute !important;left:292px !important;top:346px !important;width:68px !important;height:28px !important;margin:0 !important;z-index:13 !important}
+.xd-page > [data-slot="sketch_humidity_label"]{position:absolute !important;left:572px !important;top:106px !important;width:40px !important;height:24px !important;margin:0 !important;z-index:32 !important}
+.xd-page > [data-slot="sketch_humidity_value"]{position:absolute !important;left:584px !important;top:134px !important;width:32px !important;height:20px !important;margin:0 !important;z-index:39 !important}
+.xd-page > [data-slot="sketch_temperature_label"]{position:absolute !important;left:656px !important;top:106px !important;width:40px !important;height:24px !important;margin:0 !important;z-index:33 !important}
+.xd-page > [data-slot="sketch_temperature_value"]{position:absolute !important;left:676px !important;top:134px !important;width:40px !important;height:20px !important;margin:0 !important;z-index:35 !important}
+.xd-page > [data-slot="sketch_dehumidify_status"]{position:absolute !important;left:572px !important;top:168px !important;width:48px !important;height:24px !important;margin:0 !important;z-index:27 !important}
+.xd-page > [data-slot="sketch_stop_status"]{position:absolute !important;left:600px !important;top:197px !important;width:36px !important;height:19px !important;margin:0 !important;z-index:37 !important}
+.xd-page > [data-slot="sketch_cooling_status"]{position:absolute !important;left:576px !important;top:226px !important;width:64px !important;height:24px !important;margin:0 !important;z-index:20 !important}
+.xd-page > [data-slot="sketch_cooling_stop_status"]{position:absolute !important;left:612px !important;top:254px !important;width:32px !important;height:20px !important;margin:0 !important;z-index:40 !important}
+.xd-page > [data-slot="sketch_fire_alarm"]{position:absolute !important;left:668px !important;top:168px !important;width:64px !important;height:24px !important;margin:0 !important;z-index:21 !important}
+.xd-page > [data-slot="sketch_normal_status"]{position:absolute !important;left:708px !important;top:197px !important;width:32px !important;height:19px !important;margin:0 !important;z-index:41 !important}
+.xd-page > [data-slot="sketch_water_immersion_status"]{position:absolute !important;left:672px !important;top:226px !important;width:60px !important;height:24px !important;margin:0 !important;z-index:23 !important}
+.xd-page > [data-slot="sketch_standby_status"]{position:absolute !important;left:708px !important;top:254px !important;width:32px !important;height:20px !important;margin:0 !important;z-index:42 !important}
+.xd-page > [data-slot="sketch_battery_soc_curve_label"]{position:absolute !important;left:592px !important;top:341px !important;width:96px !important;height:29px !important;margin:0 !important;z-index:9 !important}
+</style><style data-display-tier-enforced>
+[data-role="nav-back"][data-comp]{background:#b5b5b5 !important}
+</style></head>
+<body>
+<div class="xd-page">
+
+  <div class="head-band" aria-hidden="true"></div>
+  <div class="col-left" aria-hidden="true"></div>
+  <div class="col-mid" aria-hidden="true"></div>
+  <div class="col-right" aria-hidden="true"></div>
+  <div class="curve-strip" aria-hidden="true"></div>
+  <div class="divider-v dv1" aria-hidden="true"></div>
+  <div class="divider-v dv2" aria-hidden="true"></div>
+
+  <svg class="curve-art-a" viewBox="0 0 220 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70 H220 M0 45 H220 M0 20 H220" stroke="var(--text-muted)" opacity=".25"/>
+    <polyline points="4,62 30,50 56,56 82,30 108,38 134,18 160,26 186,12 216,20" stroke="currentColor" stroke-width="2"/>
+  </svg>
+  <svg class="curve-art-b" viewBox="0 0 220 76" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 66 H220 M0 42 H220 M0 18 H220" stroke="var(--text-muted)" opacity=".25"/>
+    <polyline points="4,58 30,60 56,44 82,48 108,32 134,36 160,22 186,26 216,14" stroke="currentColor" stroke-width="2"/>
+  </svg>
+  <svg class="curve-art-c" viewBox="0 0 212 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70 H212 M0 45 H212 M0 20 H212" stroke="var(--text-muted)" opacity=".25"/>
+    <polyline points="4,64 28,58 52,60 76,46 100,44 124,34 148,30 172,24 208,18" stroke="currentColor" stroke-width="2"/>
+  </svg>
+
+  <div data-slot="sketch_system_title">
+    <div data-comp="statictext" data-role="sketch_system_title" class="slot-fill slot-left title-text"><span data-label>AL 3000 储能系统</span></div>
+  </div>
+
+  <div data-slot="sketch_nav_home">
+    <button data-comp="funcbutton" data-role="sketch_nav_home" class="slot-fill nav-key"><span data-label>首页</span></button>
+  </div>
+  <div data-slot="sketch_nav_device_monitor">
+    <button data-comp="funcbutton" data-role="sketch_nav_device_monitor" class="slot-fill nav-key"><span data-label>设备监控</span></button>
+  </div>
+  <div data-slot="sketch_nav_curve_report">
+    <button data-comp="funcbutton" data-role="sketch_nav_curve_report" class="slot-fill nav-key"><span data-label>曲线报表</span></button>
+  </div>
+  <div data-slot="sketch_nav_strategy">
+    <button data-comp="funcbutton" data-role="sketch_nav_strategy" class="slot-fill nav-key"><span data-label>策略</span></button>
+  </div>
+  <div data-slot="sketch_nav_history_event">
+    <button data-comp="funcbutton" data-role="sketch_nav_history_event" class="slot-fill nav-key"><span data-label>历史事件</span></button>
+  </div>
+
+  <div data-slot="sketch_user_icon">
+    <div data-comp="image" data-role="sketch_user_icon" class="slot-fill icon-art">
+      <svg viewBox="0 0 24 24" style="width:1.2em;height:1.2em;font-size:var(--fs-caption);" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+      </svg>
+    </div>
+  </div>
+  <div data-slot="sketch_user_status">
+    <div data-comp="statictext" data-role="sketch_user_status" class="slot-fill user-stack user-text"><span data-label>用户 登陆 注销</span></div>
+  </div>
+
+  <div data-slot="sketch_daily_revenue">
+    <div data-comp="statictext" data-role="sketch_daily_revenue" class="slot-fill stat-card body-text"><span data-label>日收益 元</span></div>
+  </div>
+  <div data-slot="sketch_total_revenue">
+    <div data-comp="statictext" data-role="sketch_total_revenue" class="slot-fill stat-card body-text"><span data-label>总收益 元</span></div>
+  </div>
+  <div data-slot="sketch_daily_charge_kwh">
+    <div data-comp="statictext" data-role="sketch_daily_charge_kwh" class="slot-fill stat-card body-text"><span data-label>日充电量 Kwh</span></div>
+  </div>
+  <div data-slot="sketch_total_charge_kwh">
+    <div data-comp="statictext" data-role="sketch_total_charge_kwh" class="slot-fill stat-card body-text"><span data-label>总充电量 Kwh</span></div>
+  </div>
+  <div data-slot="sketch_daily_discharge_kwh">
+    <div data-comp="statictext" data-role="sketch_daily_discharge_kwh" class="slot-fill stat-card body-text"><span data-label>日放电量 Kwh</span></div>
+  </div>
+  <div data-slot="sketch_total_discharge_kwh">
+    <div data-comp="statictext" data-role="sketch_total_discharge_kwh" class="slot-fill stat-card body-text"><span data-label>总放电量 Kwh</span></div>
+  </div>
+
+  <div data-slot="sketch_voltage_value">
+    <div data-comp="numerictext" data-role="sketch_voltage_value" class="slot-fill value-text"><span data-label>0.4kV</span></div>
+  </div>
+  <div data-slot="sketch_current_value">
+    <div data-comp="numerictext" data-role="sketch_current_value" class="slot-fill value-text"><span data-label>0.0A</span></div>
+  </div>
+  <div data-slot="sketch_power_value">
+    <div data-comp="numerictext" data-role="sketch_power_value" class="slot-fill value-text"><span data-label>0.0KW</span></div>
+  </div>
+
+  <div data-slot="sketch_work_status_label">
+    <div data-comp="statictext" data-role="sketch_work_status_label" class="slot-fill slot-left body-text"><span data-label>工作状态:</span></div>
+  </div>
+  <div data-slot="sketch_work_status_value">
+    <div data-comp="status_graphictext" data-role="sketch_work_status_value" class="slot-fill status-ok"><span data-label>并网</span></div>
+  </div>
+
+  <div data-slot="sketch_pcs_box">
+    <div data-role="sketch_pcs_box" class="slot-fill">
+      <div data-comp="rectangle" data-role="sketch_pcs_box_panel" class="slot-fill panel-box box-tag"><span data-label>PCS</span></div>
+    </div>
+  </div>
+
+  <div data-slot="sketch_battery_status_label">
+    <div data-comp="statictext" data-role="sketch_battery_status_label" class="slot-fill slot-left body-text"><span data-label>电池状态:</span></div>
+  </div>
+
+  <div data-slot="sketch_charge_indicator">
+    <div data-comp="status_graphictext" data-role="sketch_charge_indicator" class="slot-fill ind-row status-ok"><span class="dot dot-ok" aria-hidden="true"></span><span data-label>充电</span></div>
+  </div>
+  <div data-slot="sketch_discharge_indicator">
+    <div data-comp="status_graphictext" data-role="sketch_discharge_indicator" class="slot-fill ind-row status-warn"><span class="dot dot-warn" aria-hidden="true"></span><span data-label>放电</span></div>
+  </div>
+  <div data-slot="sketch_standby_indicator">
+    <div data-comp="status_graphictext" data-role="sketch_standby_indicator" class="slot-fill ind-row status-idle"><span class="dot dot-idle" aria-hidden="true"></span><span data-label>静置</span></div>
+  </div>
+
+  <div data-slot="sketch_bms_box">
+    <div data-role="sketch_bms_box" class="slot-fill">
+      <div data-comp="rectangle" data-role="sketch_bms_box_panel" class="slot-fill panel-box box-tag"><span data-label>BMS</span></div>
+    </div>
+  </div>
+  <div data-slot="sketch_battery_box">
+    <div data-role="sketch_battery_box" class="slot-fill">
+      <div data-comp="rectangle" data-role="sketch_battery_box_panel" class="slot-fill panel-box box-tag"><span data-label>电池</span></div>
+    </div>
+  </div>
+
+  <div data-slot="sketch_soc_value">
+    <div data-comp="numerictext" data-role="sketch_soc_value" class="slot-fill value-text"><span data-label>0.0SOC</span></div>
+  </div>
+
+  <div data-slot="sketch_humidity_label">
+    <div data-comp="statictext" data-role="sketch_humidity_label" class="slot-fill body-text"><span data-label>湿度</span></div>
+  </div>
+  <div data-slot="sketch_humidity_value">
+    <div data-comp="numerictext" data-role="sketch_humidity_value" class="slot-fill value-text"><span data-label>0.0</span></div>
+  </div>
+  <div data-slot="sketch_temperature_label">
+    <div data-comp="statictext" data-role="sketch_temperature_label" class="slot-fill body-text"><span data-label>温度</span></div>
+  </div>
+  <div data-slot="sketch_temperature_value">
+    <div data-comp="numerictext" data-role="sketch_temperature_value" class="slot-fill value-text"><span data-label>0.0℃</span></div>
+  </div>
+
+  <div data-slot="sketch_dehumidify_status">
+    <div data-comp="status_graphictext" data-role="sketch_dehumidify_status" class="slot-fill slot-left status-ok"><span data-label>除湿</span></div>
+  </div>
+  <div data-slot="sketch_stop_status">
+    <div data-comp="status_graphictext" data-role="sketch_stop_status" class="slot-fill status-idle"><span data-label>停止</span></div>
+  </div>
+  <div data-slot="sketch_cooling_status">
+    <div data-comp="status_graphictext" data-role="sketch_cooling_status" class="slot-fill slot-left status-ok"><span data-label>液冷运行</span></div>
+  </div>
+  <div data-slot="sketch_cooling_stop_status">
+    <div data-comp="status_graphictext" data-role="sketch_cooling_stop_status" class="slot-fill status-idle"><span data-label>停止</span></div>
+  </div>
+  <div data-slot="sketch_fire_alarm">
+    <div data-comp="status_graphictext" data-role="sketch_fire_alarm" class="slot-fill slot-left status-danger"><span data-label>火灾报警</span></div>
+  </div>
+  <div data-slot="sketch_normal_status">
+    <div data-comp="status_graphictext" data-role="sketch_normal_status" class="slot-fill status-ok"><span data-label>正常</span></div>
+  </div>
+  <div data-slot="sketch_water_immersion_status">
+    <div data-comp="status_graphictext" data-role="sketch_water_immersion_status" class="slot-fill slot-left status-warn"><span data-label>水浸状态</span></div>
+  </div>
+  <div data-slot="sketch_standby_status">
+    <div data-comp="status_graphictext" data-role="sketch_standby_status" class="slot-fill status-idle"><span data-label>立节</span></div>
+  </div>
+
+  <div data-slot="sketch_pcs_power_curve_label">
+    <div data-comp="statictext" data-role="sketch_pcs_power_curve_label" class="slot-fill slot-left curve-label"><span data-label>PCS 功率曲线</span></div>
+  </div>
+  <div data-slot="sketch_battery_curve_label">
+    <div data-comp="statictext" data-role="sketch_battery_curve_label" class="slot-fill slot-left curve-label"><span data-label>电池曲线</span></div>
+  </div>
+  <div data-slot="sketch_battery_soc_curve_label">
+    <div data-comp="statictext" data-role="sketch_battery_soc_curve_label" class="slot-fill slot-left curve-label"><span data-label>电池SOC曲线</span></div>
+  </div>
+
+  <div class="back-wrap">
+    <button data-comp="funcbutton" data-role="nav-back" class="nav-key back-key">
+      <svg viewBox="0 0 24 24" style="width:1.2em;height:1.2em;" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span data-label>返回</span>
+    </button>
+  </div>
+
+</div>
+<style>@property --xd-own-min-width { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --xd-own-min-height { syntax: "<length>"; inherits: false; initial-value: 0px; }
+[data-comp="dropdownlist"] { min-width: max(44px, var(--xd-own-min-width)) !important; min-height: max(44px, var(--xd-own-min-height)) !important; box-sizing: border-box !important; }
+[data-comp="funcbutton"] { min-width: max(37px, var(--xd-own-min-width)) !important; min-height: max(30px, var(--xd-own-min-height)) !important; box-sizing: border-box !important; }
+[data-comp="numerictext"] { min-width: max(39px, var(--xd-own-min-width)) !important; min-height: max(21px, var(--xd-own-min-height)) !important; box-sizing: border-box !important; }
+[data-comp="passwdverify"] { min-width: max(44px, var(--xd-own-min-width)) !important; min-height: max(44px, var(--xd-own-min-height)) !important; box-sizing: border-box !important; }
+[data-comp="pic_selector"] { min-width: max(44px, var(--xd-own-min-width)) !important; min-height: max(44px, var(--xd-own-min-height)) !important; box-sizing: border-box !important; }
+[data-comp="setbutton"] { min-width: max(40px, var(--xd-own-min-width)) !important; min-height: max(37px, var(--xd-own-min-height)) !important; box-sizing: border-box !important; }
+[data-comp="text_selector"] { min-width: max(44px, var(--xd-own-min-width)) !important; min-height: max(44px, var(--xd-own-min-height)) !important; box-sizing: border-box !important; }
+[data-comp="wordtext"] { min-width: max(20px, var(--xd-own-min-width)) !important; min-height: max(20px, var(--xd-own-min-height)) !important; box-sizing: border-box !important; }</style></body>
+</html>

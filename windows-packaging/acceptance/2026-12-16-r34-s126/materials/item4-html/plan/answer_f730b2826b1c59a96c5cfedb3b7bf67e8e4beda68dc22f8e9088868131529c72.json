@@ -1,0 +1,1 @@
+{"schema": "archived-vision-answer/v1", "agent": "screen_reader", "version": "v1.0", "model": "qwen3.8-max", "answer": "{\"texts\": [], \"groups\": [{\"kind\": \"keypad\", \"parts\": [\"p2\", \"p3\", \"p4\", \"p5\", \"p6\", \"p7\", \"p8\", \"p9\", \"p10\", \"p11\", \"p12\", \"p13\"], \"of\": [\"u1\"]}]}"}
