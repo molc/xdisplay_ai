@@ -205,6 +205,12 @@ try {
     Sync-WorkspaceTreeFromSeed -Seed $backendSeed -Destination $backendDest -PreserveRelativePaths @(Get-WorkspacePreserveRelativePaths)
     Assert-Equal -Expected 'new-main' -Actual ([System.IO.File]::ReadAllText($destMain).Trim()) -Message 'Backend shipped source must update from seed when hashes differ.'
     Assert-True -Condition ([System.IO.File]::ReadAllText($destEnv) -match 'keep-private') -Message 'Existing backend .env must be preserved during seed sync.'
+    $stalePrompt = Join-InstallRelativePath -Root $backendDest -RelativePath 'app/prompts/write_action_declarer/v1.10.md'
+    New-Item -ItemType Directory -Path (Split-Path $stalePrompt -Parent) -Force | Out-Null
+    [System.IO.File]::WriteAllText($stalePrompt, 'old prompt')
+    Sync-WorkspaceTreeFromSeed -Seed $backendSeed -Destination $backendDest -PreserveRelativePaths @(Get-WorkspacePreserveRelativePaths) -PruneSubtrees @('app')
+    Assert-True -Condition (-not (Test-Path -LiteralPath $stalePrompt)) -Message 'A prompt file the new seed dropped must be removed from app/ (r35 upgrade: two write_action_declarer v*.md broke s127 import).'
+    Assert-True -Condition ([System.IO.File]::ReadAllText($destEnv) -match 'keep-private') -Message 'Pruning app/ must not touch backend .env.'
 
     $proxyEntries = ConvertTo-PortProxyListenEntries -Lines @(
         'Listen on ipv4:             Connect to ipv4:',

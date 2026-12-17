@@ -330,7 +330,8 @@ function Initialize-WorkspaceDirectory {
         Sync-WorkspaceTreeFromSeed `
             -Seed $Seed `
             -Destination $Destination `
-            -PreserveRelativePaths @(Get-WorkspacePreserveRelativePaths)
+            -PreserveRelativePaths @(Get-WorkspacePreserveRelativePaths) `
+            -PruneSubtrees @(if ($RequiredRelativePath -eq 'app\main.py') { 'app' })
         $requiredDestinationPath = Join-InstallRelativePath -Root $Destination -RelativePath $RequiredRelativePath
         if (-not (Test-Path -LiteralPath $requiredDestinationPath)) {
             throw "工作目录修复后仍缺少：$requiredDestinationPath"

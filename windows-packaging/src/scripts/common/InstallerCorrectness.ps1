@@ -1563,7 +1563,11 @@ function Sync-WorkspaceTreeFromSeed {
         [Parameter(Mandatory = $true)]
         [string]$Destination,
         [AllowEmptyCollection()]
-        [string[]]$PreserveRelativePaths = @()
+        [string[]]$PreserveRelativePaths = @(),
+        # Source-only subtrees mirrored exactly: a file the new seed dropped (r35: app/prompts/write_action_declarer/v1.10.md)
+        # must go, or s127's one-v*.md-per-role prompt pins refuse to import and the upgrade fails health.
+        [AllowEmptyCollection()]
+        [string[]]$PruneSubtrees = @()
     )
 
     if (-not (Test-Path -LiteralPath $Seed)) {
@@ -1593,5 +1597,17 @@ function Sync-WorkspaceTreeFromSeed {
             New-Item -ItemType Directory -Path $parent -Force | Out-Null
         }
         Copy-Item -LiteralPath $seedFile.FullName -Destination $destinationPath -Force
+    }
+
+    foreach ($subtree in @($PruneSubtrees)) {
+        $root = Join-InstallRelativePath -Root $Destination -RelativePath $subtree
+        if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
+        foreach ($file in @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)) {
+            $relativePath = $file.FullName.Substring($Destination.Length).TrimStart('\', '/')
+            if ($relativePath -match '(^|[\\/])__pycache__[\\/]') { continue }
+            if (-not (Test-Path -LiteralPath (Join-InstallRelativePath -Root $Seed -RelativePath $relativePath))) {
+                Remove-Item -LiteralPath $file.FullName -Force
+            }
+        }
     }
 }
