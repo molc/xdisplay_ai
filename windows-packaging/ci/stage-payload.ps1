@@ -75,6 +75,10 @@ Copy-Item -Path (Join-FromRoot 'manifests/bundle.json') -Destination (Join-Path 
 Copy-Item -Path (Join-FromRoot "manifests/channels/$Channel.json") -Destination (Join-Path $payloadRoot "metadata/$Channel.json") -Force
 
 if ($runtimeMode -eq 'native') {
+    # The launcher repairs a missing VC++ runtime from here (12-18: a PC lost it after the 12-14 install; the bundle's copy
+    # is not reachable from Launch-XDisplay.cmd). Outside runtime\ so the runtime tree hash is unchanged.
+    Ensure-Directory -Path (Join-Path $payloadRoot 'prerequisites')
+    Copy-Item -LiteralPath (Join-Path $inputLayout.PrerequisitesRoot $bundleManifest.prerequisites.vcRedist.relativePath) -Destination (Join-Path $payloadRoot 'prerequisites/VC_redist.x64.exe') -Force
     # runtime\{python,pgsql,browsers,winsw,ocr-models,native-runtime.json} + runtime\migrations + runtime\env
     Copy-Tree -Source $inputLayout.NativeRuntimeDir -Destination (Join-Path $payloadRoot 'runtime')
     Copy-Tree -Source $inputLayout.BackendMigrationDir -Destination (Join-Path $payloadRoot 'runtime/migrations')

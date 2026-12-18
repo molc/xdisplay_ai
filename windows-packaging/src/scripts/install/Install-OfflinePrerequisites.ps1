@@ -20,19 +20,31 @@ function Test-DockerDesktopInstalled {
 }
 
 function Test-VCRuntimeInstalled {
-    try {
-        $runtime = Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes\\x64' -ErrorAction Stop
-        return ($null -ne $runtime) -and ([int]$runtime.Installed -eq 1)
+    # Either registry view, or the DLLs themselves: 12-18 a PC ran the backend fine yet had no 64-bit-view key.
+    foreach ($view in @([Microsoft.Win32.RegistryView]::Registry64, [Microsoft.Win32.RegistryView]::Registry32)) {
+        try {
+            $key = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine, $view).OpenSubKey('SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64')
+            if ($null -ne $key -and [int]$key.GetValue('Installed', 0) -eq 1) { return $true }
+        }
+        catch {
+        }
     }
-    catch {
-        return $false
-    }
+    $system = Join-Path $env:WINDIR $(if ([Environment]::Is64BitProcess) { 'System32' } else { 'Sysnative' })
+    return (Test-Path -LiteralPath (Join-Path $system 'vcruntime140.dll')) -and (Test-Path -LiteralPath (Join-Path $system 'msvcp140.dll'))
 }
 
 if ($RuntimeMode -eq 'native') {
     Write-Step '检查本机原生运行时前置依赖（VC++ 运行库）。'
     if (-not (Test-VCRuntimeInstalled)) {
-        throw '以下前置依赖在 MSI 安装后仍未安装：Microsoft Visual C++ Runtime。请从包含 bundle.exe 的完整离线目录重新运行安装，不要单独运行 MSI 或 Complete Offline Setup。'
+        $redist = Join-Path $PSScriptRoot '..\..\prerequisites\VC_redist.x64.exe'
+        if (Test-Path -LiteralPath $redist) {
+            Write-Step '未检测到 VC++ 运行库，用安装目录自带的 VC_redist.x64.exe 安装。'
+            $process = Start-Process -FilePath $redist -ArgumentList '/install', '/quiet', '/norestart' -Wait -PassThru
+            Write-Step "VC_redist.x64.exe 退出码：$($process.ExitCode)"
+        }
+    }
+    if (-not (Test-VCRuntimeInstalled)) {
+        throw '本机缺少 Microsoft Visual C++ 运行库，且自动安装未成功。请在安装包目录运行 XDisplayAI-0.1.4-dev.exe（不要直接运行 .msi），或先运行同目录的 VC_redist.x64.exe。'
     }
     return [pscustomobject]@{ RebootRequired = $false; RebootReasons = @() }
 }
