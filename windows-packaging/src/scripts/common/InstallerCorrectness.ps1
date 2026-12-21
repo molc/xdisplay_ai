@@ -471,15 +471,15 @@ function Get-RetiredBackendEnvKeys {
 }
 
 function Get-ApprovedBackendRevisionPrefix {
-    return '51f5205d7'
+    return '6ad12faa2'
 }
 
 function Get-ApprovedBackendRevisionFull {
-    return '51f5205d78bb93ff1b3c7014a6eea861ca997f07'
+    return '6ad12faa257d8733515d40026714e5182af0131d'
 }
 
 function Get-ApprovedBackendTag {
-    return 'prod/s127'
+    return 'prod/s134'
 }
 
 function Get-S63fPackagingGitShaLabelName {
@@ -740,12 +740,12 @@ function ConvertFrom-PromptVersionMap {
 }
 
 function Get-S63fSettingsDefaultPromptVersionTable {
-    # Settings.prompt_versions default of the packaged backend (app/config.py at prod/s119 51f5205d7).
-    return 'sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.26,write_action_declarer:v1.11,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.10,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.16,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.9,project_data_reader:v1,project_designer:v4,turn_reader:v1.19,behavior_reader:v1.0,strict_designation_reader:v1.1,attachment_reader:v1.2,page_edit_reader:v1.1,edit_part_reader:v1.0,display_pairing_reader:v1.0,screen_reader:v1.0'
+    # Settings.prompt_versions default of the packaged backend (app/config.py at prod/s119 6ad12faa2).
+    return 'sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.26,write_action_declarer:v1.11,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.11,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.18,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.10,project_data_reader:v7,project_designer:v11,turn_reader:v1.30,behavior_reader:v1.0,strict_designation_reader:v1.1,attachment_reader:v1.2,page_edit_reader:v1.1,edit_part_reader:v1.0,display_pairing_reader:v1.0,screen_reader:v1.0,project_key_names:v1'
 }
 
 function Get-S63fAuthorAgentPromptPins {
-    return 'intent_extractor:v2.26,read_display_declarer:v1.16,write_action_declarer:v1.11,write_action_declarer_link:v1.10,sketch_interpreter:v4.0'
+    return 'intent_extractor:v2.26,read_display_declarer:v1.18,write_action_declarer:v1.11,write_action_declarer_link:v1.11,sketch_interpreter:v4.0'
 }
 
 function Get-S63fNonAgentPromptPinNames {
