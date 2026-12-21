@@ -1,7 +1,8 @@
 ﻿param(
     [switch]$LaunchClient,
     [switch]$Resume,
-    [switch]$NoAutoReboot
+    [switch]$NoAutoReboot,
+    [switch]$ShowErrors
 )
 
 Set-StrictMode -Version Latest
@@ -26,6 +27,9 @@ function Invoke-ElevatedSelf {
     }
     if ($NoAutoReboot) {
         $argumentList += '-NoAutoReboot'
+    }
+    if ($ShowErrors) {
+        $argumentList += '-ShowErrors'
     }
 
     $process = Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList $argumentList -Wait -PassThru
@@ -262,6 +266,18 @@ try {
     if ($LaunchClient) {
         Start-XDisplayClient
     }
+}
+catch {
+    $failure = $_
+    if ($ShowErrors) {
+        try {
+            Add-Type -AssemblyName PresentationFramework
+            [void][System.Windows.MessageBox]::Show(("XDisplay 启动失败：`n`n" + $failure.Exception.Message + "`n`n详细日志：" + $stateLayout.BootstrapLog), 'XDisplay', 'OK', 'Error')
+        }
+        catch {
+        }
+    }
+    throw $failure
 }
 finally {
     try {

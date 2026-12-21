@@ -107,6 +107,7 @@
           Visible="no"
           Vital="yes">
         <MsiProperty Name="INSTALLROOTDIR" Value="[InstallFolder]" />
+        <MsiProperty Name="XDAI_FROM_BUNDLE" Value="1" />
       </MsiPackage>
     </Chain>
   </Bundle>

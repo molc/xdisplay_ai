@@ -310,6 +310,12 @@ function Initialize-WorkspaceDirectory {
 
     $slotName = Get-WorkspaceSyncSlotName -RequiredRelativePath $RequiredRelativePath
     $currentSeedFingerprint = Get-PathContentFingerprint -Root $Seed -RelativePaths @(Get-WorkspaceFingerprintRelativePaths -RequiredRelativePath $RequiredRelativePath)
+    if ($RequiredRelativePath -eq 'app\main.py') {
+        # Same source revision is not the same install: an earlier failed attempt can leave a bad backend workspace that
+        # 'keep' would never repair. Each package reconciles it once; hot-fixes still live until the next package.
+        $identityPath = Join-Path (Get-InstallRoot) 'metadata\package-identity.json'
+        if (Test-Path -LiteralPath $identityPath) { $currentSeedFingerprint += '|' + [string](Read-Utf8JsonFile -Path $identityPath).packageId }
+    }
     $lastSeedFingerprint = Read-WorkspaceSyncFingerprint -SlotName $slotName
     $decision = Get-WorkspaceSyncDecision `
         -Seed $Seed `

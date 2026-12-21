@@ -306,10 +306,19 @@ function Install-NativeWinSWService {
 
 function Assert-NativePortFree {
     param([Parameter(Mandatory = $true)][int]$Port, [Parameter(Mandatory = $true)][string]$Purpose)
-    if (-not (Test-LoopbackTcpPortFree -Port $Port)) {
-        $owner = ''
-        try { $owner = (Get-Process -Id (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction Stop | Select-Object -First 1).OwningProcess).Path } catch { $owner = '未知进程' }
-        throw "本机端口 $Port（$Purpose）已被占用：$owner。请关闭占用程序后重新运行 Complete Offline Setup。"
+    # Our services are already stopped here, so a listener whose executable lives under an XDisplayAI folder is a leftover
+    # of ours (orphaned python/postgres after a crash or a half-finished upgrade): stop it. Anything else is the user's
+    # program: name it with its PID and stop; the installer never kills it.
+    for ($attempt = 0; -not (Test-LoopbackTcpPortFree -Port $Port); $attempt++) {
+        $owners = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue } | Where-Object { $null -ne $_ })
+        $ours = @($owners | Where-Object { $_.Path -and $_.Path -like '*\XDisplayAI\*' })
+        if ($attempt -ge 3 -or $owners.Count -eq 0 -or $ours.Count -ne $owners.Count) {
+            $text = if ($owners.Count -eq 0) { '系统保留或转发（netsh interface portproxy / 端口排除范围），看不到进程' } else { ($owners | ForEach-Object { '{0}（PID {1}，{2}）' -f $_.ProcessName, $_.Id, $_.Path }) -join '；' }
+            throw "本机端口 $Port（$Purpose）已被占用：$text。安装器不会结束其他程序；请关闭它（或管理员运行 taskkill /PID <PID> /F）后重新打开 XDisplay。"
+        }
+        Write-Step ("端口 $Port 被本软件的残留进程占用，结束：" + (($ours | ForEach-Object { '{0}（PID {1}）' -f $_.ProcessName, $_.Id }) -join '；'))
+        $ours | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Seconds 3
     }
 }
 

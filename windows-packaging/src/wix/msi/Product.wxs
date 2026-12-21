@@ -8,6 +8,7 @@
       UpgradeCode="$(var.UpgradeCode)"
       Scope="perMachine">
     <Launch Condition="VersionNT64" Message="仅支持 64 位 Windows。" />
+    <Launch Condition="Installed OR UPGRADINGPRODUCTCODE OR XDAI_FROM_BUNDLE = &quot;1&quot;" Message="请运行安装包目录里的 XDisplayAI-*.exe（它会先安装 VC++ 运行库并替换旧版本），不要直接运行 .msi。" />
     <!-- Every rN of one release shares ProductVersion (0.1.4): without AllowSameVersionUpgrades the old MSI stays installed
          until Burn drops the old bundle after us, so its retired seed files (r35: write_action_declarer/v1.10.md) are still
          on disk when RunBootstrapAfterInstall syncs the workspace and s127's backend refuses to import. -->
