@@ -471,15 +471,15 @@ function Get-RetiredBackendEnvKeys {
 }
 
 function Get-ApprovedBackendRevisionPrefix {
-    return '917325e7c'
+    return '37798a1fc'
 }
 
 function Get-ApprovedBackendRevisionFull {
-    return '917325e7cc01a22819f412bc2b879b4f3776cdb1'
+    return '37798a1fc7614db88dea7292b503a533aa90c57f'
 }
 
 function Get-ApprovedBackendTag {
-    return 'prod/s136'
+    return 'prod/s139-hf2'
 }
 
 function Get-S63fPackagingGitShaLabelName {
@@ -740,8 +740,8 @@ function ConvertFrom-PromptVersionMap {
 }
 
 function Get-S63fSettingsDefaultPromptVersionTable {
-    # Settings.prompt_versions default of the packaged backend (app/config.py at prod/s119 917325e7c).
-    return 'sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.26,write_action_declarer:v1.11,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.11,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.18,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.12,project_data_reader:v7,project_designer:v19,turn_reader:v1.30,behavior_reader:v1.0,strict_designation_reader:v1.1,attachment_reader:v1.2,page_edit_reader:v1.1,edit_part_reader:v1.0,display_pairing_reader:v1.0,screen_reader:v1.0,project_key_names:v1'
+    # Settings.prompt_versions default of the packaged backend (app/config.py at prod/s119 37798a1fc).
+    return 'sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.26,write_action_declarer:v1.11,nav_declarer:v1.6,engineering_setting_declarer:v1.0,write_action_declarer_link:v1.11,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.18,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.12,project_data_reader:v8,project_designer:v23,project_design_review:v1,project_design_patch:v5,turn_reader:v1.32,behavior_reader:v1.0,strict_designation_reader:v1.1,attachment_reader:v1.2,page_edit_reader:v1.1,edit_part_reader:v1.0,display_pairing_reader:v1.0,screen_reader:v1.0,project_key_names:v1'
 }
 
 function Get-S63fAuthorAgentPromptPins {
