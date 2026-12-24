@@ -35,6 +35,27 @@
         Execute="immediate"
         Return="check"
         Impersonate="yes" />
+    <!-- A running client holds DLLs in the client workspace; the bootstrap's workspace sync (after InstallFinalize, so
+         after the old product is gone) then failed and the rollback left no XDisplayAI at all (r39 on a user PC,
+         2026-12-24). Before anything changes: if the client runs, ask the user to save and close it, Retry/Cancel;
+         Cancel fails here, while the old version is still intact. Source: Close-RunningClient.ps1, passed
+         as -EncodedCommand (UTF-16LE base64) because MSI formatting would eat its [ ] and the codepage its Chinese.
+         Regenerate: python3 -c "import base64;print(base64.b64encode(open('Close-RunningClient.ps1',encoding='utf-8').read().encode('utf-16-le')).decode())" -->
+    <CustomAction
+        Id="SetCloseClientTimeout"
+        Property="WixQuietExecCmdTimeout"
+        Value="3600000" />
+    <CustomAction
+        Id="SetCloseClientCmd"
+        Property="WixQuietExecCmdLine"
+        Value="&quot;[%SystemRoot]\System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -EncodedCommand JABFAHIAcgBvAHIAQQBjAHQAaQBvAG4AUAByAGUAZgBlAHIAZQBuAGMAZQAgAD0AIAAnAFMAaQBsAGUAbgB0AGwAeQBDAG8AbgB0AGkAbgB1AGUAJwAKACMAIABwAG8AbgB5AHQAYQBpAGwAOgAgAG4AbwAgAEMAbABvAHMAZQBNAGEAaQBuAFcAaQBuAGQAbwB3ACAAFCAgAFcATQBfAEMATABPAFMARQAgAG0AYQBrAGUAcwAgAHQAaABpAHMAIABjAGwAaQBlAG4AdAAgAHAAbwBwACAAaQB0AHMAIABzAHQAYQByAHQAIABzAGMAcgBlAGUAbgAgAGkAbgBzAHQAZQBhAGQAIABvAGYAIAB0AGgAZQAgAHMAYQB2AGUAIABwAHIAbwBtAHAAdAAgACgALgAyADkALAAgADIAMAAyADYALQAxADIALQAyADQAKQA7ACAAdABoAGUAIAB1AHMAZQByACAAYwBsAG8AcwBlAHMAIABpAHQAIAB3AGkAdABoACAA1wAKACQAbQAgAD0AIAAnAFgARABpAHMAcABsAGEAeQAgAKJbN2LvetiPAF9Adwz/iVvFiACXgYn/ZmJjg1uEdodl9k4CMCcAIAArACAAIgBgAG4AYABuACIAIAArACAAJwD3iyhXols3Yu96zJHdT1hb5V0LenZec1HtlYNbCP/zUwpO0okgANcACf8M/zZxDlS5cBwgzZHVix0gAjAnACAAKwAgACIAYABuACIAIAArACAAJwC5cBwg1lOIbR0gGVJcUGJriVvFiAz/8l3FiIR2SHIsZ91PAWMNTthTAjAnAAoAJABzAGgAIAA9ACAATgBlAHcALQBPAGIAagBlAGMAdAAgAC0AQwBvAG0ATwBiAGoAZQBjAHQAIABXAFMAYwByAGkAcAB0AC4AUwBoAGUAbABsAAoAdwBoAGkAbABlACAAKABHAGUAdAAtAFAAcgBvAGMAZQBzAHMAIAAtAE4AYQBtAGUAIABYAGQAaQBzAHAAbABhAHkAKQAgAHsACgAgACAAIAAgAGkAZgAgACgAJABzAGgALgBQAG8AcAB1AHAAKAAkAG0ALAAgADAALAAgACcAWABEAGkAcwBwAGwAYQB5ACAAQQBJACAAiVvFiCcALAAgADUAIAArACAANAA4ACAAKwAgADQAMAA5ADYAKQAgAC0AbgBlACAANAApACAAewAgAGUAeABpAHQAIAAxACAAfQAKACAAIAAgACAAUwB0AGEAcgB0AC0AUwBsAGUAZQBwACAALQBTAGUAYwBvAG4AZABzACAAMwAKAH0ACgBlAHgAaQB0ACAAMAAKAA==" />
+    <CustomAction
+        Id="CloseRunningClient"
+        BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+        DllEntry="WixQuietExec"
+        Execute="immediate"
+        Return="check"
+        Impersonate="yes" />
     <!-- Native runtime: its services run binaries from INSTALLROOTDIR\runtime. Stop them before file costing so an upgrade
          never hits files-in-use (and a reboot); on a real uninstall (not the old product of a major upgrade) also delete
          them while the scripts still exist. Both are no-ops when the services are absent (Docker runtime). -->
@@ -61,6 +82,9 @@
         Return="ignore"
         Impersonate="yes" />
     <InstallExecuteSequence>
+      <Custom Action="SetCloseClientTimeout" Before="SetCloseClientCmd" Condition="NOT REMOVE=&quot;ALL&quot;" />
+      <Custom Action="SetCloseClientCmd" Before="CloseRunningClient" Condition="NOT REMOVE=&quot;ALL&quot;" />
+      <Custom Action="CloseRunningClient" Before="SetStopNativeServicesCmd" Condition="NOT REMOVE=&quot;ALL&quot;" />
       <Custom Action="SetStopNativeServicesCmd" Before="StopNativeServices" />
       <Custom Action="StopNativeServices" Before="InstallValidate" />
       <Custom Action="SetRemoveNativeServicesCmd" After="StopNativeServices" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
