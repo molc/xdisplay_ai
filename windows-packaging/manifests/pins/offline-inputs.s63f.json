@@ -85,12 +85,12 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 848539487,
-    "sha256": "A4B10B0574283367A0BBE2BF02995CDA4F408089AB03CCC9D3BFF0C722B054A7",
+    "bytes": 857560208,
+    "sha256": "FE9D709524493BB7B4CC67CEBFE8E32503AA872D1337C5393A04747B99B7BE70",
     "builderPath": "T:\\work\\clientS127-compiled",
-    "gitTip": "802a9c7d37c56afdfa132ece99b49c5d00258ade",
-    "note": "S136 client codex/int-6001 802a9c7d, incremental build on builder from S134 pin 6cb7d73e (40 src files)",
-    "gitBranch": "codex/int-6001"
+    "gitTip": "20a1ef670ae167d078d5c1139d2a195f5d664fdc",
+    "note": "AI-area client int/s138-edit 20a1ef67 (c-610 floating window, c-630..c-635, c-633, c-643), incremental build on builder from S136 pin 802a9c7d (75 src files + 3 deleted, full src manifest checked)",
+    "gitBranch": "int/s138-edit"
   },
   "converter": {
     "displayName": "Converter.exe",

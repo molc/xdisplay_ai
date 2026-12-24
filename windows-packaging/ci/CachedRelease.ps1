@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\src\scripts\common\InstallerCorrectness.ps1')
 
 function Get-PinnedCatalogwriteClientSha256 {
-    return 'A4B10B0574283367A0BBE2BF02995CDA4F408089AB03CCC9D3BFF0C722B054A7'
+    return 'FE9D709524493BB7B4CC67CEBFE8E32503AA872D1337C5393A04747B99B7BE70'
 }
 
 function Get-PinnedConverterSha256 {
@@ -13,7 +13,7 @@ function Get-PinnedConverterSha256 {
 }
 
 function Get-PinnedCatalogwriteClientBytes {
-    return [long]848539487
+    return [long]857560208
 }
 
 function Get-PinnedConverterBytes {
