@@ -40,7 +40,7 @@
          2026-12-24). Before anything changes: if the client runs, ask the user to save and close it, Retry/Cancel;
          Cancel fails here, while the old version is still intact. Source: Close-RunningClient.ps1, passed
          as -EncodedCommand (UTF-16LE base64) because MSI formatting would eat its [ ] and the codepage its Chinese.
-         Regenerate: python3 -c "import base64;print(base64.b64encode(open('Close-RunningClient.ps1',encoding='utf-8').read().encode('utf-16-le')).decode())" -->
+         Regenerate: python3 -c "import base64;print(base64.b64encode(open('Close-RunningClient.ps1',encoding='utf-8-sig').read().encode('utf-16-le')).decode())" -->
     <CustomAction
         Id="SetCloseClientTimeout"
         Property="WixQuietExecCmdTimeout"
