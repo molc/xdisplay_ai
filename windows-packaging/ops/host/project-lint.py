@@ -70,7 +70,7 @@ def image_mean(images, name, box):
         im = Image.open(f'{images}/{name}').convert('RGB')
         x, y, w, h = box
         reg = im.crop((max(0, x), max(0, y), min(im.width, x + w), min(im.height, y + h)))
-        px = list(reg.resize((8, 8)).getdata())
+        px = [reg.getpixel((i, j)) for i in range(reg.width) for j in range(reg.height)][::max(1, reg.width * reg.height // 64)]
         return tuple(sum(p[i] for p in px) // len(px) for i in range(3))
     except Exception:
         return None
@@ -83,6 +83,7 @@ def lint(d, images=None):
     start = min(pages, key=lambda i: pages[i].get('pageid', i))
     edges = defaultdict(set)
     for pid, p in pages.items():
+        if p.get('KEYBOARD') or pid >= 1000: continue  # ponytail: built-in keyboard templates (ids 1000+) are not generated content
         W, H = p.get('width', 0), p.get('height', 0)
         keys = []
         for t, a in widgets(p):
@@ -97,6 +98,10 @@ def lint(d, images=None):
                         if tgt == pid and not is_auto_row(a): out['跳转'].append(f"{where} 跳回本页")
                         other = [n for q, n in names.items() if q != tgt and n and len(n) >= 2 and n in txt]
                         if other: out['跳转'].append(f"{where} 字里写的是「{other[0]}」，却跳到「{tname}」")
+                        if any(k in txt for k in NAV_BACK) and pid == start:
+                            out['跳转'].append(f"{where} 开机页上放了「返回」键（无处可返回），它跳到「{tname}」")
+                        elif any(k in txt for k in NAV_BACK) and tgt == start:
+                            out['跳转'].append(f"{where} 「返回」跳回开机页「{tname}」")
                         if any(k in txt for k in NAV_HOME) and tgt != start and not any(k in tname for k in NAV_HOME):
                             out['跳转'].append(f"{where} 写着回主页，却跳到「{tname}」")
                 elif not is_auto_row(a) and not does_something(t, a):
@@ -188,6 +193,7 @@ def selftest():
     assert any('26 ℃' in m for m in out['控件类型']), out
     assert any('上沿差 3' in m for m in out['对齐']), out
     assert any('没用' in m for m in out['对比度']), out
+    assert any('「返回」跳回开机页' in m for m in out['跳转']), out
     print('selftest ok')
 
 
