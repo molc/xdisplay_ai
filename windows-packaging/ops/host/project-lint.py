@@ -178,11 +178,16 @@ def lint(d, images=None):
                 if me is None or any(look.get(str(v)) == me for v in vals - {k['touch_write_value']}):
                     out['互斥'].append(f"{kw} 选中和没选中时长得一样（状态显示没给它单独的样子）")
             if any(ks):
+                hits = []
                 for u, a in widgets(p):
                     near = ' '.join(label(b) for v, b in widgets(p) if v == 'statictext' and abs(b.get('y', 0) - a.get('y', 0)) < 60 and abs(b.get('x', 0) - a.get('x', 0)) < 200)
                     if re.search(r'当前|实时|剩余|累计|已用|状态|读数', near): continue  # ponytail: wording guess for device-fed readings; report-only heuristic
-                    if u == 'numerictext' and a.get('VAR_ID_READ', -1) not in written:
-                        out['联动'].append(f"「{names[pid]}」{wname(u, a)} 这页有几选一，但这个数没有任何东西改它（选项→数值没联动？）")
+                    if u == 'numerictext' and a.get('VAR_ID_READ', -1) not in written: hits.append(a)
+                if 0 < len(hits) <= 3:
+                    out['联动'] += [f"「{names[pid]}」{wname('numerictext', a)} 这页有几选一，但这个数没有任何东西改它（选项→数值没联动？）" for a in hits]
+                elif hits:  # many fixed numbers on one page reads like a price list, so one line
+                    out['联动'].append(f"「{names[pid]}」这页有几选一，{len(hits)} 个数都没有东西改它（像固定价目 / 参数，确认该不该随选项变）")
+                break
         navs[pid] = {k: (a['x'], a['y']) for k, a in ((label(a), a) for a in keys) if any(n in k for n in NAV_BACK + NAV_HOME)}
         heads = [a for u, a in widgets(p) if u == 'statictext' and a.get('y', 99) < 70 and label(a)]
         if heads: titles[pid] = max(heads, key=lambda a: a.get('font_size', 0))
