@@ -85,11 +85,11 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 859275022,
-    "sha256": "D4794AE7C93EF671EAB32862B44294E161C3EC1E3F4E2CB393ADD8ECDE33BD0B",
+    "bytes": 863775568,
+    "sha256": "B51468AF444409B304E3358CA55697B482DF45D85272867964799AA84092EB9B",
     "builderPath": "T:\\work\\clientS127-compiled",
-    "gitTip": "2695fdf1",
-    "note": "c0368dae + c-670 (chat-area status line removed)",
+    "gitTip": "b8ca965a",
+    "note": "S141 client tip b8ca965a (c-655 animation frames, c-657, c-673, c-674, c-675)",
     "gitBranch": "int/s141-client"
   },
   "converter": {
