@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Common-sense lint of a decoded Xdisplay project (.json, decrypted).
 
-usage: project-lint.py <project.json> [--images <dir with page bg pngs>]   (prints a markdown report)
+usage: project-lint.py <project.json> [--images <dir with page bg pngs>] [--vars <decoded var/data_var.json>]   (prints a markdown report)
        project-lint.py --selftest
 
 Checks: dead pages (unreachable from the start page), dead-end pages, dead buttons,
 jumps whose button text names a different page / jump to self, widget types against
 common sense (live readings frozen in static text, displays bound to nothing),
+whole-project wiring (orphan variables, keys whose value nobody shows, the same quantity on two pages
+on two different variables, values that overflow a 16-bit signed display),
 text contrast (WCAG), alignment / out-of-bounds / overlapping keys.
 ponytail: heuristics only; the report is a list of things to look at in the simulator, not verdicts.
 """
@@ -93,7 +95,48 @@ def image_mean(images, name, box):
         return None
 
 
-def lint(d, images=None):
+def near_label(page, a):
+    """the static caption closest above / left of a widget (within one card)"""
+    best = None
+    for u, b in widgets(page):
+        if u != 'statictext' or not re.search(r'[\u4e00-\u9fff]{2}', label(b)) or b is a: continue  # units like 「%」「℃」 are not captions
+        dx, dy = a.get('x', 0) - b.get('x', 0), a.get('y', 0) - b.get('y', 0)
+        if -40 <= dy <= 90 and -60 <= dx <= 260:
+            d = abs(dx) + abs(dy)
+            if best is None or d < best[0]: best = (d, label(b))
+    return best and best[1]
+
+
+def wiring(pages, names, vars_, out):
+    reads, writes, label_vars = defaultdict(list), defaultdict(list), defaultdict(set)
+    for pid, p in pages.items():
+        if p.get('KEYBOARD') or pid >= 1000: continue
+        for t, a in widgets(p):
+            r, w = a.get('VAR_ID_READ', -1), a.get('VAR_ID_WRITE', -1)
+            if r not in (-1, None): reads[r].append((pid, t, a))
+            if w not in (-1, None): writes[w].append((pid, t, a))
+            if t in ('numerictext', 'progressbar', 'arc') and r not in (-1, None):
+                cap = near_label(p, a)
+                if cap: label_vars[cap].add((r, names[pid]))
+            # 16-bit signed overflow: 40000 in a 2-byte signed display shows as -25536
+            if a.get('READWRITE_VAR_DECL_SIZE') == 2 and a.get('READWRITE_VAR_DECL_TYPE') == 2 and t == 'numerictext':
+                v = vars_.get(r, {})
+                big = [x for x in (v.get('VAR_DEF_VALUE'), a.get('content_value')) if str(x or '').lstrip('-').isdigit() and int(x) > 32767]
+                big += [k['step_max'] for _, kt, k in writes.get(r, []) if str(k.get('step_max', '')).isdigit() and int(k['step_max']) > 32767]
+                if big: out['数值范围'].append(f"「{names[pid]}」{wname(t, a)} 按 16 位有符号显示，但值会到 {max(int(x) for x in big)}，超过 32767 会显示成负数")
+    for vid, v in vars_.items():
+        if vid not in reads and vid not in writes:
+            out['孤立变量'].append(f"变量「{v.get('VAR_NAME')}」({v.get('VAR_ADDR')}) 没有任何控件读或写它")
+    for vid, ws in writes.items():
+        if vid not in reads and any(t in BUTTONS and not is_auto_row(a) for _, t, a in ws):
+            keys = '、'.join(label(a) or a.get('name', '') for _, t, a in ws if t in BUTTONS)
+            out['各自为营'].append(f"键（{keys}）写变量「{(vars_.get(vid) or {}).get('VAR_NAME') or ws[0][2].get('VAR_NAME_WRITE') or vid}」，但哪一页都没有控件显示它，按了看不到回应")
+    for cap, vs in label_vars.items():
+        if len({v for v, _ in vs}) > 1 and len({pg for _, pg in vs}) > 1:
+            out['各自为营'].append(f"「{cap}」在 {'、'.join(sorted({pg for _, pg in vs}))} 各用了不同的变量，同一个量没关联起来")
+
+
+def lint(d, images=None, vars_=None):
     out = defaultdict(list)
     pages = {s['page']['id']: s['page'] for s in d['screen']}
     names = {pid: p.get('name', str(pid)) for pid, p in pages.items()}
@@ -130,14 +173,17 @@ def lint(d, images=None):
             txt = label(a)
             if t == 'statictext' and re.search(r'\d+(\.\d+)?\s*(℃|°C|%|％|bar|kPa|MPa|rpm|RPM|ml|mL|L|V|A|W|kW|Hz|秒|分钟|杯)(?![A-Za-z])', txt):
                 out['控件类型'].append(f"{where} 像会变的读数，却是静态文本（不随变量变）")
+            if t == 'statictext' and re.fullmatch(r'-?\d{2,}(\.\d+)?|\d+\.\d+', txt):
+                out['控件类型'].append(f"{where} 是一个数，却是静态文本（该是值的要绑变量）")
             if t == 'statictext' and re.fullmatch(r'\d{1,2}:\d{2}(:\d{2})?', txt):
                 out['控件类型'].append(f"{where} 像时间，却是静态文本")
             if t in DISPLAYS and a.get('VAR_ID_READ', -1) in (-1, None) and not a.get('VAR_NAME_READ'):
                 out['控件类型'].append(f"{where} 显示件没接任何变量（永远不变）")
             if t == 'progressbar' and pid == start and a.get('VAR_ID_READ', -1) not in written:
                 out['控件类型'].append(f"{where} 开机页进度条没有任何东西推它（没有计时器或键写这个量），永远是空的")
-            if t == 'statictext' and txt and txt in {b.get('VAR_NAME_READ') for u, b in widgets(p) if u in ('wordtext', 'progressbar')}:
-                out['控件类型'].append(f"{where} 字就是旁边文字件的变量名「{txt}」，像把变量名当成了说明")  # numeric labels (设定温度 over its number) are fine, so only text displays / bars
+            if t == 'statictext' and txt and (txt in {b.get('VAR_NAME_READ') for u, b in widgets(p) if u == 'wordtext'}
+                                              or re.fullmatch(r'(进度条|文本|文字|按钮|按键|数字|图片|控件|标签|变量)\d*', txt)):
+                out['控件类型'].append(f"{where} 字「{txt}」是变量名或控件名，像占位说明没换成真内容")  # numeric labels (设定温度 over its number) are fine, so only text displays / bars
             fs = a.get('font_size', 0)
             if txt and fs and t in ('statictext',) + BUTTONS and a.get('width', 0) > 2:
                 if text_width(txt, fs, a.get('text_letter_space', 0)) > a['width'] * 1.1:
@@ -221,6 +267,7 @@ def lint(d, images=None):
         fz = {names[q]: (a.get('font_size'), a.get('x')) for q, a in titles.items()}
         if len({v[0] for v in fz.values()}) > 1 or max(v[1] for v in fz.values()) - min(v[1] for v in fz.values()) > 8:
             out['风格'].append('各页标题字号 / 位置不一：' + '，'.join(f"{n} 字号{f} @x{x}" for n, (f, x) in fz.items()))
+    wiring(pages, names, {int(v['VAR_ID']): v for v in (vars_ or []) if str(v.get('VAR_ID', '')).isdigit()}, out)
     # dead pages / dead ends
     seen, todo = {start}, [start]
     while todo:
@@ -234,7 +281,7 @@ def lint(d, images=None):
 
 
 def report(out):
-    order = ['死页', '无出口页', '死按钮', '跳转', '互斥', '联动', '控件类型', '对比度', '对比度(未查)', '截断', '字号', '对齐', '重叠', '出界', '风格']
+    order = ['死页', '无出口页', '死按钮', '跳转', '互斥', '联动', '各自为营', '孤立变量', '数值范围', '控件类型', '对比度', '对比度(未查)', '截断', '字号', '对齐', '重叠', '出界', '风格']
     lines = []
     for k in order:
         if out.get(k):
@@ -263,9 +310,22 @@ def selftest():
                                              {'STATUSIMGTXT_VALUE': '0', 'STATUSIMGTXT_BG_NAME': 'on.png'}, {'STATUSIMGTXT_VALUE': '1', 'STATUSIMGTXT_BG_NAME': 'on.png'}])},
                                          {'numerictext': dict(x=300, y=360, width=80, height=30, name='n', VAR_ID_READ=8)},
                                          {'statictext': dict(x=300, y=420, width=40, height=30, name='long', text_string='很长很长的字', font_size=20)},
-                                         {'statictext': dict(x=20, y=20, width=80, height=30, name='tiny', text_string='小', font_size=10)}]
+                                         {'statictext': dict(x=20, y=20, width=80, height=30, name='tiny', text_string='小', font_size=10)},
+                                         {'statictext': dict(x=20, y=440, width=80, height=30, name='num', text_string='25.0')}]
     d['screen'][1]['page']['widget'].append(key(200, 10, 100, 40, function_page_switch=1, function_page_id=4, it_map_up_text_context='去设置'))
-    out = lint(d)
+    d['screen'][0]['page']['widget'] += [
+        {'statictext': dict(x=500, y=100, width=80, height=26, name='c1', text_string='目标温度')},
+        {'numerictext': dict(x=500, y=130, width=80, height=30, name='n1', VAR_ID_READ=20, READWRITE_VAR_DECL_SIZE=2, READWRITE_VAR_DECL_TYPE=2, content_value='40000')},
+        key(600, 300, 80, 40, VAR_ID_WRITE=21, it_map_up_text_context='启动')]
+    d['screen'][1]['page']['widget'] += [
+        {'statictext': dict(x=500, y=100, width=80, height=26, name='c2', text_string='目标温度')},
+        {'numerictext': dict(x=500, y=130, width=80, height=30, name='n2', VAR_ID_READ=22)}]
+    out = lint(d, vars_=[{'VAR_ID': '30', 'VAR_NAME': '没人用', 'VAR_ADDR': '0030'}])
+    assert any('25.0' in m and '静态文本' in m for m in out['控件类型']), out
+    assert any('没人用' in m for m in out['孤立变量']), out
+    assert any('启动' in m and '看不到回应' in m for m in out['各自为营']), out
+    assert any('「目标温度」' in m and '没关联' in m for m in out['各自为营']), out
+    assert any('40000' in m for m in out['数值范围']), out
     assert any('孤页' in m for m in out['死页']), out
     assert any('死胡同' in m for m in out['无出口页']), out
     assert any('没用' in m for m in out['死按钮']), out
@@ -280,11 +340,12 @@ def selftest():
     assert any('字号 10' in m for m in out['字号']), out
     assert any('标题' in m for m in out['风格']), out
     assert any('进度条没有任何东西推它' in m for m in out['控件类型']), out
-    assert any('变量名当成了说明' in m for m in out['控件类型']), out
+    assert any('像占位说明' in m for m in out['控件类型']), out
     print('selftest ok')
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--selftest']: selftest(); sys.exit(0)
-    img = sys.argv[sys.argv.index('--images') + 1] if '--images' in sys.argv else None
-    print(report(lint(json.load(open(sys.argv[1], encoding='utf-8')), img)))
+    arg = lambda f: sys.argv[sys.argv.index(f) + 1] if f in sys.argv else None
+    vs = json.load(open(arg('--vars'), encoding='utf-8')) if arg('--vars') else None
+    print(report(lint(json.load(open(sys.argv[1], encoding='utf-8')), arg('--images'), vs)))
