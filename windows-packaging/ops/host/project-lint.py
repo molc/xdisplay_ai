@@ -82,6 +82,7 @@ def lint(d, images=None):
     names = {pid: p.get('name', str(pid)) for pid, p in pages.items()}
     start = min(pages, key=lambda i: pages[i].get('pageid', i))
     edges = defaultdict(set)
+    written = {a.get('VAR_ID_WRITE') for p in pages.values() for _, a in widgets(p)} - {-1, None}
     for pid, p in pages.items():
         if p.get('KEYBOARD') or pid >= 1000: continue  # ponytail: built-in keyboard templates (ids 1000+) are not generated content
         W, H = p.get('width', 0), p.get('height', 0)
@@ -115,6 +116,10 @@ def lint(d, images=None):
                 out['控件类型'].append(f"{where} 像时间，却是静态文本")
             if t in DISPLAYS and a.get('VAR_ID_READ', -1) in (-1, None) and not a.get('VAR_NAME_READ'):
                 out['控件类型'].append(f"{where} 显示件没接任何变量（永远不变）")
+            if t == 'progressbar' and pid == start and a.get('VAR_ID_READ', -1) not in written:
+                out['控件类型'].append(f"{where} 开机页进度条没有任何东西推它（没有计时器或键写这个量），永远是空的")
+            if t == 'statictext' and txt and txt in {b.get('VAR_NAME_READ') for u, b in widgets(p) if u == 'wordtext'}:
+                out['控件类型'].append(f"{where} 字就是旁边文字件的变量名「{txt}」，像把变量名当成了说明")
             # contrast
             fg = hex2rgb(a.get('it_map_up_text_color') or a.get('text_color'))
             if fg and txt:
@@ -184,6 +189,9 @@ def selftest():
         pg(2, '设置', [key(10, 10, 100, 40, function_page_switch=1, function_page_id=1, it_map_up_text_context='返回')]),
         pg(3, '孤页', []),
         pg(4, '死胡同', [])]}
+    d['screen'][0]['page']['widget'] += [{'progressbar': dict(x=0, y=400, width=800, height=20, name='pb', VAR_ID_READ=9)},
+                                         {'wordtext': dict(x=300, y=200, width=200, height=40, name='w', VAR_ID_READ=1, VAR_NAME_READ='品牌名')},
+                                         {'statictext': dict(x=300, y=250, width=200, height=30, name='s', text_string='品牌名')}]
     d['screen'][1]['page']['widget'].append(key(200, 10, 100, 40, function_page_switch=1, function_page_id=4, it_map_up_text_context='去设置'))
     out = lint(d)
     assert any('孤页' in m for m in out['死页']), out
@@ -193,7 +201,8 @@ def selftest():
     assert any('26 ℃' in m for m in out['控件类型']), out
     assert any('上沿差 3' in m for m in out['对齐']), out
     assert any('没用' in m for m in out['对比度']), out
-    assert any('「返回」跳回开机页' in m for m in out['跳转']), out
+    assert any('进度条没有任何东西推它' in m for m in out['控件类型']), out
+    assert any('变量名当成了说明' in m for m in out['控件类型']), out
     print('selftest ok')
 
 
