@@ -479,7 +479,7 @@ function Get-ApprovedBackendRevisionFull {
 }
 
 function Get-ApprovedBackendTag {
-    return '3e2c5a0ee'
+    return 'prod/s141-hf1'
 }
 
 function Get-S63fPackagingGitShaLabelName {

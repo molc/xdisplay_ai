@@ -23,6 +23,13 @@ SHIPPED_ROOT_FILES = ['.dockerignore', '.env.example', '.env.orches.example', '.
                       'pyproject.toml', 'uv.lock']
 PINS = PACKAGING / 'manifests/pins/offline-inputs.s63f.json'
 CORRECTNESS = PACKAGING / 'src/scripts/common/InstallerCorrectness.ps1'
+TAG_SITES = [   # (file, regex with the tag between group 1 and group 2)
+    ('manifests/pins/offline-inputs.s63f.json', r'("requiredTag": ")[^"]*(")'),
+    ('src/scripts/common/InstallerCorrectness.ps1', r"(function Get-ApprovedBackendTag \{\s*return ')[^']*(')"),
+    ('tests/Test-S63fPackagingContract.ps1', r"(\(Get-ApprovedBackendTag\) -eq ')[^']*(')"),
+    ('tests/Test-S63fPackagingContract.ps1', r"(SOURCE_TAG\.txt'\), \")[^`]*(`n\")"),
+    ('tests/Test-S63fPackagingContract.ps1', r"('xdisplayai\.packaging\.tag' = ')[^']*(')"),
+]
 FONTS_INSTALLER = PACKAGING / 'src/scripts/install/Install-NativeBackend.ps1'
 
 
@@ -155,6 +162,15 @@ def cmd_pin(a):
               (f"return '{old_sheet}'", f"return '{stylesheet}'") if old_sheet != stylesheet else ('', '')]
     pairs = [p for p in pairs if p[0] and p[0] != p[1]]
     changed = [str(f.relative_to(PACKAGING)) for f in tracked_files() if f.exists() and rewrite(f, pairs)]
+    # The tag is set in its own places too: when the old pin's tag was a bare revision (int/* pins), the
+    # prefix pair above already turned it into the new prefix and the tag pairs no longer match (r44 failed on that).
+    for rel, pat in TAG_SITES:
+        f = PACKAGING / rel
+        raw = f.read_bytes(); bom = raw[:3] == b'\xef\xbb\xbf'; text = (raw[3:] if bom else raw).decode('utf-8')
+        new = re.sub(pat, lambda m: m.group(1) + tag + m.group(2), text)
+        if new != text:
+            f.write_bytes((b'\xef\xbb\xbf' if bom else b'') + new.encode('utf-8'))
+            changed.append(rel) if rel not in changed else None
 
     # author-card pins follow the agents' versions in the new table
     text = CORRECTNESS.read_text(encoding='utf-8-sig')

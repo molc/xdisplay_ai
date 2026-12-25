@@ -34,7 +34,7 @@ Assert-True -Condition (($truncatedProblems -join ' ') -match 'STYLESHEET') -Mes
 
 Assert-True -Condition ((Get-ApprovedBackendRevisionPrefix) -eq '3e2c5a0ee') -Message 'Approved backend tip is the pinned revision, not HEAD.'
 Assert-True -Condition ((Get-ApprovedBackendRevisionFull) -eq '3e2c5a0eeda4d867a8811c69198fbb176c211257') -Message 'Approved backend full revision must equal the pin.'
-Assert-True -Condition ((Get-ApprovedBackendTag) -eq '3e2c5a0ee') -Message 'Approved backend tag must equal the pin.'
+Assert-True -Condition ((Get-ApprovedBackendTag) -eq 'prod/s141-hf1') -Message 'Approved backend tag must equal the pin.'
 Assert-True -Condition ((Get-ApprovedXdisplaySubmoduleCommit) -eq '0c657ad3eac7ece814206bd40fea807ec6568f81') -Message 'xd_render_cli submodule source is 0c657ad3; Linux ELF is built in qt_builder.'
 Assert-True -Condition ((Get-S63fPlaywrightVersion) -eq '1.56.0') -Message 's63f runtime image pins playwright 1.56.0.'
 Assert-True -Condition ((Get-S63fChromiumRevision) -eq '1194') -Message 's63f runtime image pins Chromium 1194.'
@@ -195,7 +195,7 @@ try {
     Assert-True -Condition $wrongRevRejected -Message 'SOURCE_REVISION that is not dd6ab3d50 must be rejected (no HEAD, no stale snapshot).'
 
     [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_REVISION.txt'), "3e2c5a0eeda4d867a8811c69198fbb176c211257`n")
-    [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_TAG.txt'), "3e2c5a0ee`n")
+    [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_TAG.txt'), "prod/s141-hf1`n")
     [System.IO.File]::WriteAllText(
         (Join-Path $testRoot 'backend\source\SOURCE_SUBMODULE.txt'),
         "commit=0c657ad3eac7ece814206bd40fea807ec6568f81`n"
@@ -239,7 +239,7 @@ try {
         Config = [pscustomobject]@{
             Labels = [pscustomobject]@{
                 'xdisplayai.packaging.git-sha' = '3e2c5a0eeda4d867a8811c69198fbb176c211257'
-                'xdisplayai.packaging.tag' = '3e2c5a0ee'
+                'xdisplayai.packaging.tag' = 'prod/s141-hf1'
                 'xdisplayai.packaging.runtime-fingerprint' = $fingerprint
             }
         }

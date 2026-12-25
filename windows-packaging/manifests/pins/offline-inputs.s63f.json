@@ -6,7 +6,7 @@
     "branch": "codex/page-engineering-redesign",
     "requiredRevisionPrefix": "3e2c5a0ee",
     "requiredRevisionFull": "3e2c5a0eeda4d867a8811c69198fbb176c211257",
-    "requiredTag": "3e2c5a0ee",
+    "requiredTag": "prod/s141-hf1",
     "sourceArchiveSha256": "8906618EC0FE86ECE70D61AAFD011B6F5D20E8AA5EB838ABAFA9146D5A63B7CF",
     "appTree": "prod/s141-hf1 3e2c5a0ee (previous pin a25c91224 a25c91224); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
     "noDataMigrations": true,
