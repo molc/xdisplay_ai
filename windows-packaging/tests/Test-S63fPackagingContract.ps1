@@ -32,9 +32,9 @@ Assert-True -Condition ($truncatedProblems.Count -ge 12) -Message 'The a62 crash
 Assert-True -Condition (($truncatedProblems -join ' ') -match 'PAGE_HTML') -Message 'Registry-shape checks must reject PAGE_HTML as a non-directory agent alias.'
 Assert-True -Condition (($truncatedProblems -join ' ') -match 'STYLESHEET') -Message 'Registry-shape checks must reject STYLESHEET as a non-directory agent alias.'
 
-Assert-True -Condition ((Get-ApprovedBackendRevisionPrefix) -eq 'a25c91224') -Message 'Approved backend tip is the pinned revision, not HEAD.'
-Assert-True -Condition ((Get-ApprovedBackendRevisionFull) -eq 'a25c9122441d1877e65758a2407809afaff1b2bb') -Message 'Approved backend full revision must equal the pin.'
-Assert-True -Condition ((Get-ApprovedBackendTag) -eq 'a25c91224') -Message 'Approved backend tag must equal the pin.'
+Assert-True -Condition ((Get-ApprovedBackendRevisionPrefix) -eq '3e2c5a0ee') -Message 'Approved backend tip is the pinned revision, not HEAD.'
+Assert-True -Condition ((Get-ApprovedBackendRevisionFull) -eq '3e2c5a0eeda4d867a8811c69198fbb176c211257') -Message 'Approved backend full revision must equal the pin.'
+Assert-True -Condition ((Get-ApprovedBackendTag) -eq '3e2c5a0ee') -Message 'Approved backend tag must equal the pin.'
 Assert-True -Condition ((Get-ApprovedXdisplaySubmoduleCommit) -eq '0c657ad3eac7ece814206bd40fea807ec6568f81') -Message 'xd_render_cli submodule source is 0c657ad3; Linux ELF is built in qt_builder.'
 Assert-True -Condition ((Get-S63fPlaywrightVersion) -eq '1.56.0') -Message 's63f runtime image pins playwright 1.56.0.'
 Assert-True -Condition ((Get-S63fChromiumRevision) -eq '1194') -Message 's63f runtime image pins Chromium 1194.'
@@ -80,7 +80,7 @@ finally {
 $pinPath = Join-Path $PackagingRoot 'manifests\pins\offline-inputs.s63f.json'
 Assert-True -Condition (Test-Path -LiteralPath $pinPath) -Message 's63f pin manifest is missing.'
 $pins = Get-Content -LiteralPath $pinPath -Raw | ConvertFrom-Json
-Assert-True -Condition ($pins.backend.requiredRevisionPrefix -eq 'a25c91224') -Message 's63f pin manifest must require dd6ab3d50, not HEAD.'
+Assert-True -Condition ($pins.backend.requiredRevisionPrefix -eq '3e2c5a0ee') -Message 's63f pin manifest must require dd6ab3d50, not HEAD.'
 Assert-True -Condition ($pins.backend.forbiddenAppImageSha256 -eq '514ACD60DF0D7D6FAB00684116F9F863A6A58F161A4C9BAF73CFAD76E0B83A24') -Message 's63f pin manifest must forbid the previous app tar hash.'
 Assert-True -Condition ($pins.promptPins -eq (Get-S63fRegisteredPromptVersionTable)) -Message 's63f pin manifest promptPins must be the full registered-agent table, not the truncated author-card replacement.'
 Assert-True -Condition ($pins.rejectedTruncatedPromptPins -eq (Get-S63fRejectedTruncatedPromptVersionPins)) -Message 's63f pin manifest must record the a62 crash table as rejected.'
@@ -190,12 +190,12 @@ try {
         Assert-ExistingBackendInputs -InputsRoot $testRoot -PinManifestPath $pinPath | Out-Null
     }
     catch {
-        $wrongRevRejected = $_.Exception.Message -match 'a25c91224'
+        $wrongRevRejected = $_.Exception.Message -match '3e2c5a0ee'
     }
     Assert-True -Condition $wrongRevRejected -Message 'SOURCE_REVISION that is not dd6ab3d50 must be rejected (no HEAD, no stale snapshot).'
 
-    [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_REVISION.txt'), "a25c9122441d1877e65758a2407809afaff1b2bb`n")
-    [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_TAG.txt'), "a25c91224`n")
+    [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_REVISION.txt'), "3e2c5a0eeda4d867a8811c69198fbb176c211257`n")
+    [System.IO.File]::WriteAllText((Join-Path $testRoot 'backend\source\SOURCE_TAG.txt'), "3e2c5a0ee`n")
     [System.IO.File]::WriteAllText(
         (Join-Path $testRoot 'backend\source\SOURCE_SUBMODULE.txt'),
         "commit=0c657ad3eac7ece814206bd40fea807ec6568f81`n"
@@ -235,11 +235,11 @@ try {
     $fingerprint = Get-SourceContentFingerprint -Root $sourceRoot -RelativePaths @(Get-OrchestrationAppRuntimeFingerprintPaths)
     $inspectObject = [pscustomobject]@{
         Id = 'sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
-        RepoTags = @('orches/orchestration-app:s140-a25c91224', 'orches/orchestration-app:latest')
+        RepoTags = @('orches/orchestration-app:s141-3e2c5a0ee', 'orches/orchestration-app:latest')
         Config = [pscustomobject]@{
             Labels = [pscustomobject]@{
-                'xdisplayai.packaging.git-sha' = 'a25c9122441d1877e65758a2407809afaff1b2bb'
-                'xdisplayai.packaging.tag' = 'a25c91224'
+                'xdisplayai.packaging.git-sha' = '3e2c5a0eeda4d867a8811c69198fbb176c211257'
+                'xdisplayai.packaging.tag' = '3e2c5a0ee'
                 'xdisplayai.packaging.runtime-fingerprint' = $fingerprint
             }
         }
