@@ -136,8 +136,8 @@ def lint(d, images=None):
                 out['控件类型'].append(f"{where} 显示件没接任何变量（永远不变）")
             if t == 'progressbar' and pid == start and a.get('VAR_ID_READ', -1) not in written:
                 out['控件类型'].append(f"{where} 开机页进度条没有任何东西推它（没有计时器或键写这个量），永远是空的")
-            if t == 'statictext' and txt and txt in {b.get('VAR_NAME_READ') for u, b in widgets(p) if u == 'wordtext'}:
-                out['控件类型'].append(f"{where} 字就是旁边文字件的变量名「{txt}」，像把变量名当成了说明")
+            if t == 'statictext' and txt and txt in {b.get('VAR_NAME_READ') for u, b in widgets(p) if u in ('wordtext', 'progressbar')}:
+                out['控件类型'].append(f"{where} 字就是旁边文字件的变量名「{txt}」，像把变量名当成了说明")  # numeric labels (设定温度 over its number) are fine, so only text displays / bars
             fs = a.get('font_size', 0)
             if txt and fs and t in ('statictext',) + BUTTONS and a.get('width', 0) > 2:
                 if text_width(txt, fs, a.get('text_letter_space', 0)) > a['width'] * 1.1:
@@ -209,7 +209,8 @@ def lint(d, images=None):
         for row in rows.values():
             if len(row) >= 3:
                 row.sort(key=lambda a: a['x']); gaps = [b['x'] - (a['x'] + a['width']) for a, b in zip(row, row[1:])]
-                if max(gaps) - min(gaps) > 6: out['对齐'].append(f"「{names[pid]}」一行 {len(row)} 个键（{'、'.join(label(a) or a.get('name', '') for a in row)}）间距不等：{gaps}")
+                levels = sorted({round(g / 4) for g in gaps})  # two gap sizes = keys grouped in cards, that is a layout, not a slip
+                if max(gaps) - min(gaps) > 6 and len(levels) > 2: out['对齐'].append(f"「{names[pid]}」一行 {len(row)} 个键（{'、'.join(label(a) or a.get('name', '') for a in row)}）间距不等：{gaps}")
     spots = defaultdict(dict)
     for pid, nv in navs.items():
         for k, xy in nv.items(): spots[k][pid] = xy
