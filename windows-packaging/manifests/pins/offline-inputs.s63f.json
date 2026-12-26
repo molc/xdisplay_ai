@@ -85,11 +85,11 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 870753006,
-    "sha256": "64D6ABFE36FE412D58B43C2BB270729DF18F884728AA1E7D13259DDE1C101C96",
+    "bytes": 870762966,
+    "sha256": "8C5F62CC86E622AB6C03D150AEE29F04BC43E7D386D752F05EB69D0CAFD0A9EA",
     "builderPath": "T:\\work\\clientS127-compiled",
-    "gitTip": "804cf09e",
-    "note": "S142 client: c-696 preview keys vertical, c-697 fixed/floating AI area, c-698 attachments removed after use, c-699 progress fallback, c-702 composer bar, c-684..c-687, c-712",
+    "gitTip": "19aaf661",
+    "note": "c-707b 2edd39c5 + c-695 (a3107141) — 李四 12-26 tonight client; new client usable with current prod backend",
     "gitBranch": "int/s142-client"
   },
   "converter": {
