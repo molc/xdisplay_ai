@@ -85,12 +85,12 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 870762966,
-    "sha256": "8C5F62CC86E622AB6C03D150AEE29F04BC43E7D386D752F05EB69D0CAFD0A9EA",
+    "bytes": 872662128,
+    "sha256": "16F891F84415C44404606123CF5FB67547F56D92AADF03A0249B408C799ED091",
     "builderPath": "T:\\work\\clientS127-compiled",
-    "gitTip": "19aaf661",
-    "note": "c-707b 2edd39c5 + c-695 (a3107141) — 李四 12-26 tonight client; new client usable with current prod backend",
-    "gitBranch": "int/s142-client"
+    "gitTip": "027b26dc",
+    "note": "client orch2/client-s143 027b26dc (19aaf661 + c-708 + c-713 + c-705b), 12-27 batch; backend stays prod/s141-hf1",
+    "gitBranch": "orch2/client-s143"
   },
   "converter": {
     "displayName": "Converter.exe",
