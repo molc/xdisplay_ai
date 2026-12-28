@@ -113,6 +113,7 @@ try {
     if ($native) {
         $retired = Remove-RetiredBackendEnvKeys -EnvPath $layout.BackendEnvFile
         if ($retired.Changed) { Write-Step ('已删除退役 .env 键：' + ($retired.Removed -join ', ')) }
+        Sync-ProjectAssemblySetting -Layout $layout
         Write-Step '启动 embedding 与后端服务。'
         foreach ($name in @($nativeRuntime.EmbeddingService, $nativeRuntime.BackendService)) { Start-Service -Name $name }
         & (Join-Path $PSScriptRoot '..\health\Test-Health.ps1') -TimeoutSeconds 300

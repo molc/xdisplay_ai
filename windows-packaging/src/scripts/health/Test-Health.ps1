@@ -13,6 +13,10 @@ if (-not (Test-Path -LiteralPath $stateLayout.RuntimeEnvFile)) {
     Initialize-RuntimeEnvironment | Out-Null
 }
 
+$backendEnv = Read-EnvFile -Path $stateLayout.BackendEnvFile
+if ($backendEnv[(Get-ProjectAssemblyKey)] -ne 'true') {
+    throw '本机配置缺少整工程组装开关，需要重新初始化。'
+}
 $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
 $runtimeSettings = Get-RuntimeSettings
 $requiredPort = Get-RequiredAppHostPort
@@ -46,6 +50,11 @@ while ((Get-Date) -lt $deadline) {
         $assistant = Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/api/v1/assistant/health" -TimeoutSec $requestTimeout
         $healthzStatus = [int]$healthz.StatusCode
         $assistantStatus = [int]$assistant.StatusCode
+        if ($healthzStatus -eq 200 -and $assistantStatus -eq 200) {
+            $projectState = Get-ProjectGenerationReadiness -Health ($assistant.Content | ConvertFrom-Json) -ReadProviderStatus {
+                Invoke-RestMethod -Uri "$baseUrl/api/v1/assistant/provider-key" -TimeoutSec $requestTimeout
+            }
+        }
         if ($healthzStatus -eq 200 -and $assistantStatus -eq 200 -and (Test-NativeRuntimeMode)) {
             $nativeFacts = Get-NativeBackendOriginFacts -RequiredPort $requiredPort
             $nativeOrigin = Test-NativeBackendOrigin `
@@ -61,6 +70,7 @@ while ((Get-Date) -lt $deadline) {
                 baseUrl = $baseUrl
                 healthz = $healthzStatus
                 assistantApi = $assistantStatus
+                projectGeneration = $projectState
                 origin = 'local'
                 runtime = 'native'
                 status = 'ok'
@@ -88,6 +98,7 @@ while ((Get-Date) -lt $deadline) {
                 baseUrl = $baseUrl
                 healthz = $healthzStatus
                 assistantApi = $assistantStatus
+                projectGeneration = $projectState
                 origin = 'local'
                 status = 'ok'
             } | ConvertTo-Json
@@ -95,6 +106,7 @@ while ((Get-Date) -lt $deadline) {
         }
         $lastError = "healthz=$healthzStatus assistant=$assistantStatus"
     }
+    catch [System.IO.InvalidDataException] { throw }
     catch {
         $lastError = $_.Exception.Message
         $healthzStatus = 0

@@ -645,6 +645,47 @@ function Get-RuntimeSettings {
     return Read-EnvFile -Path $layout.EnvFile
 }
 
+function Get-ProjectAssemblyKey {
+    return 'XDISPLAY_AI_STRICT_DESIGN_ASSEMBLY_BINDING_ENABLED'
+}
+
+function Sync-ProjectAssemblySetting {
+    param([Parameter(Mandatory = $true)]$Layout)
+
+    # Only the assembly switch belongs to the package. Never merge the entire seed over provider settings.
+    $key = Get-ProjectAssemblyKey
+    $seedPath = Join-Path $Layout.BackendSeed '.env'
+    $seed = Read-EnvFile -Path $seedPath
+    if (-not $seed.Contains($key)) { return }
+    $entries = Read-EnvFile -Path $Layout.BackendEnvFile
+    if ($entries[$key] -eq $seed[$key]) { return }
+    $entries[$key] = $seed[$key]
+    Write-EnvFile -Path $Layout.BackendEnvFile -Entries $entries
+    Write-Step '已按本包配置恢复整工程组装能力。'
+}
+
+function Get-ProjectGenerationReadiness {
+    param(
+        [Parameter(Mandatory = $true)]$Health,
+        [Parameter(Mandatory = $true)][scriptblock]$ReadProviderStatus
+    )
+
+    $caps = $Health.PSObject.Properties['capabilities']
+    if ($caps -and $null -ne $caps.Value) {
+        $binding = $caps.Value.PSObject.Properties['strictDesignAssemblyBindingV1']
+        if ($binding -and $null -ne $binding.Value) { return 'ready' }
+    }
+    # Fresh installations have no provider key until the first client setup.
+    $vision = $Health.PSObject.Properties['strictVisionRuntime']
+    if ($vision -and $null -ne $vision.Value) {
+        # Model validation can fail before the backend checks the key. Query configuration, not a reason string.
+        if ($vision.Value.available -eq $false -and (& $ReadProviderStatus).configured -eq $false) {
+            return 'pending-provider-key'
+        }
+    }
+    throw [System.IO.InvalidDataException]::new('本机后端未发布整工程组装能力，请检查严格页、草稿存档、组装开关和视觉服务。')
+}
+
 function Initialize-RuntimeEnvironment {
     $stateLayout = Get-InstallStateLayout
     $backendEnvExisted = Test-Path -LiteralPath $stateLayout.BackendEnvFile
@@ -696,6 +737,9 @@ function Initialize-RuntimeEnvironment {
         -DropKeys @(Get-RetiredBackendEnvKeys)
     Write-EnvFile -Path $dockerLayout.EnvFile -Entries $runtimeEntries
 
+    if (-not (Test-Path -LiteralPath $stateLayout.BackendEnvFile)) {
+        Copy-Item -LiteralPath (Join-Path $stateLayout.BackendSeed '.env') -Destination $stateLayout.BackendEnvFile
+    }
     $legacyApplicationEntries = Get-LegacyApplicationEnvEntries -RuntimeEntries $runtimeEntries
     if ($legacyApplicationEntries.Count -gt 0) {
         $backendEnvPath = $stateLayout.BackendEnvFile
@@ -735,6 +779,7 @@ function Initialize-RuntimeEnvironment {
         if ($retiredRemoval.Changed) {
             Write-Step ('已删除退役后端配置键：' + (@($retiredRemoval.Removed) -join ', '))
         }
+        Sync-ProjectAssemblySetting -Layout $stateLayout
         # s70: no prompt / PAGE_HTML / STYLESHEET seeding; those keys are retired above and the code defaults apply.
     }
 

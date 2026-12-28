@@ -420,6 +420,9 @@ function Get-RetiredBackendEnvKeys {
     # keys into the backend .env; left in place they override the new defaults (PAGE_HTML v19 is not even a valid s70 value),
     # so install/upgrade removes them. User-added keys are never touched.
     return @(
+        # Strict pages and draft storage default to enabled. Legacy overrides suppress whole-project planning.
+        'XDISPLAY_AI_STRICT_SKETCH_TARGET_ENABLED',
+        'XDISPLAY_AI_DRAFT_ARCHIVE_ENABLED',
         'XDISPLAY_AI_STAGED_DRAFTER_ENABLED',
         'XDISPLAY_AI_PROMPT_VERSIONS',
         'XDISPLAY_AI_BROWSER_SOLVER_PAGE_HTML_PROMPT_VERSION',
