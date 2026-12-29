@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>咖啡豆烘焙机</title><style>
+*{box-sizing:border-box;margin:0;font-family:"Microsoft YaHei",sans-serif}body{width:800px;height:480px;background:#20262b;color:#f2ede4;overflow:hidden}
+.scr{display:none;width:800px;height:480px;padding:24px}.scr.on{display:block}h1{font-size:28px;font-weight:600}
+.row{display:flex;gap:16px;margin-top:22px}.box{background:#2d353b;border-radius:10px;padding:18px;flex:1}
+.big{font-size:52px;color:#e8a04c}button{font-size:22px;border:0;border-radius:8px;padding:16px 24px;background:#3b464e;color:#f2ede4}
+button.sel{background:#c8762b}.lab{font-size:18px;color:#a9b4bb;margin-bottom:8px}
+</style></head><body>
+<section class="scr on" id="roast"><h1>烘焙控制</h1>
+<div class="row"><div class="box"><div class="lab">目标温度</div><span class="big" id="target">195</span><span class="lab"> ℃</span></div>
+<div class="box"><div class="lab">当前风门</div><span class="big" id="airNow">中</span></div></div>
+<div class="row"><button id="minus">－5</button><button id="plus">＋5</button><button class="air" data-v="小">小</button><button class="air sel" data-v="中">中</button><button class="air" data-v="大">大</button></div>
+<div class="row"><button id="toCool">去冷却页</button></div></section>
+<section class="scr" id="cool"><h1>冷却</h1><div class="row"><div class="box"><div class="lab">冷却风扇</div><span class="big" id="fan">关</span></div></div>
+<div class="row"><button id="fanBtn">风扇开 / 关</button><button id="back">返回烘焙</button></div></section>
+<script>
+let t=195,f=false;const $=i=>document.getElementById(i);
+$('plus').onclick=()=>{t=Math.min(230,t+5);$('target').textContent=t};$('minus').onclick=()=>{t=Math.max(150,t-5);$('target').textContent=t};
+document.querySelectorAll('.air').forEach(b=>b.onclick=()=>{document.querySelectorAll('.air').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('airNow').textContent=b.dataset.v});
+const go=i=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===i))};
+$('toCool').onclick=()=>go('cool');$('back').onclick=()=>go('roast');$('fanBtn').onclick=()=>{f=!f;$('fan').textContent=f?'开':'关'};
+</script></body></html>
