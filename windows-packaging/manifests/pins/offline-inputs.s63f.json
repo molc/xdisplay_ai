@@ -4,11 +4,11 @@
   "backend": {
     "repo": "https://github.com/molc/ai_orchestration",
     "branch": "codex/page-engineering-redesign",
-    "requiredRevisionPrefix": "5cddcac2f",
-    "requiredRevisionFull": "5cddcac2f551a5676e791e52d2fd5ec0196b9afd",
-    "requiredTag": "5cddcac2f",
+    "requiredRevisionPrefix": "12b6988d4",
+    "requiredRevisionFull": "12b6988d4c437f5183081059f97bc1cff9ca8364",
+    "requiredTag": "12b6988d4",
     "sourceArchiveSha256": "8906618EC0FE86ECE70D61AAFD011B6F5D20E8AA5EB838ABAFA9146D5A63B7CF",
-    "appTree": "5cddcac2f 5cddcac2f (previous pin prod/s144-hf1 b72415829); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
+    "appTree": "12b6988d4 12b6988d4 (previous pin 5cddcac2f 5cddcac2f); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
     "noDataMigrations": true,
     "migrations": [
       "0001_init.sql",
@@ -61,7 +61,7 @@
       "docker/strict-ocr"
     ],
     "companionTags": [
-      "orches/orchestration-app:s144-5cddcac2f",
+      "orches/orchestration-app:s144-12b6988d4",
       "orches/orchestration-app:latest"
     ],
     "embeddingPgRedis": "unproven for s63f until inspect of Dockerfile.embedding + scripts/embedding_http_service.py / compose image ids; historical tars in offline-inputs.0.1.4.json are not proof",
