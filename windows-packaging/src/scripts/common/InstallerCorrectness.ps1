@@ -414,12 +414,40 @@ function Get-WorkspaceSyncDecision {
     return 'update'
 }
 
+function Get-ProjectGenerationState {
+    # Reads /api/v1/assistant/health: 'ready' when page plans can be made, 'pending-vision' while the vision upstream is not
+    # usable yet (no key after a fresh install, or an upstream without the vision model), 'missing' when nothing explains it.
+    param([Parameter(Mandatory = $true)]$Health)
+
+    $capabilities = $Health.PSObject.Properties['capabilities']
+    if ($capabilities -and $null -ne $capabilities.Value) {
+        $binding = $capabilities.Value.PSObject.Properties['strictDesignAssemblyBindingV1']
+        if ($binding -and $null -ne $binding.Value) { return 'ready' }
+    }
+    $vision = $Health.PSObject.Properties['strictVisionRuntime']
+    if ($vision -and $null -ne $vision.Value -and $vision.Value.available -eq $false) { return 'pending-vision' }
+    return 'missing'
+}
+
+function Test-BackendSourceHasAssemblySwitch {
+    param([Parameter(Mandatory = $true)][string]$BackendSourceDir)
+
+    $config = Join-Path $BackendSourceDir 'app\config.py'
+    if (-not (Test-Path -LiteralPath $config -PathType Leaf)) { return $false }
+    return [bool](Select-String -LiteralPath $config -Pattern 'strict_design_assembly_binding_enabled' -SimpleMatch -Quiet)
+}
+
 function Get-RetiredBackendEnvKeys {
     # s70 (24-869): behaviour (models, timeouts, prompt pins, PAGE_HTML/STYLESHEET, feature switches) comes from the
     # backend's code defaults = config/production_behaviour.env.snapshot, exactly as on .21. Earlier installers wrote these
     # keys into the backend .env; left in place they override the new defaults (PAGE_HTML v19 is not even a valid s70 value),
     # so install/upgrade removes them. User-added keys are never touched.
     return @(
+        # Whole-project planning needs no switch. The backend dropped the first key; the other two default to on, and an old
+        # override of either would switch page plans off.
+        'XDISPLAY_AI_STRICT_DESIGN_ASSEMBLY_BINDING_ENABLED',
+        'XDISPLAY_AI_STRICT_SKETCH_TARGET_ENABLED',
+        'XDISPLAY_AI_DRAFT_ARCHIVE_ENABLED',
         'XDISPLAY_AI_STAGED_DRAFTER_ENABLED',
         'XDISPLAY_AI_PROMPT_VERSIONS',
         'XDISPLAY_AI_BROWSER_SOLVER_PAGE_HTML_PROMPT_VERSION',

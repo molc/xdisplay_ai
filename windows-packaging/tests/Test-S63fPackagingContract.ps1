@@ -24,7 +24,13 @@ $tmpl = Get-Content -LiteralPath (Join-Path $PackagingRoot 'src\templates\env\ba
 foreach ($retiredKey in @(Get-RetiredBackendEnvKeys)) {
     Assert-True -Condition ($tmpl -notmatch ('(?m)^' + [regex]::Escape($retiredKey) + '=')) -Message "Seed backend.env must not override behaviour key $retiredKey; s70 behaviour comes from the code defaults (24-869)."
 }
-Assert-True -Condition ($tmpl -match '(?m)^XDISPLAY_AI_STRICT_DESIGN_ASSEMBLY_BINDING_ENABLED=true\s*$') -Message 'Seed backend.env must enable strict design assembly binding like production.'
+Assert-True -Condition ((Get-RetiredBackendEnvKeys) -contains 'XDISPLAY_AI_STRICT_DESIGN_ASSEMBLY_BINDING_ENABLED') -Message 'The assembly switch is gone from the backend; an old .env must lose it on upgrade.'
+$readyHealth = '{"capabilities":{"strictDesignAssemblyBindingV1":{"schemaVersion":"strict-design-assembly-binding/v1"}},"strictVisionRuntime":{"available":true}}' | ConvertFrom-Json
+$noKeyHealth = '{"capabilities":null,"strictVisionRuntime":{"available":false,"reason":"strict_vision_model_pin_mismatch"}}' | ConvertFrom-Json
+$blockedHealth = '{"capabilities":{"projectPlanTurnV2":{}},"strictVisionRuntime":{"available":true}}' | ConvertFrom-Json
+Assert-True -Condition ((Get-ProjectGenerationState -Health $readyHealth) -eq 'ready') -Message 'Published assembly capability means page plans work.'
+Assert-True -Condition ((Get-ProjectGenerationState -Health $noKeyHealth) -eq 'pending-vision') -Message 'A fresh install without a provider key must not fail the health check.'
+Assert-True -Condition ((Get-ProjectGenerationState -Health $blockedHealth) -eq 'missing') -Message 'Vision ready but no assembly capability must be reported.'
 Assert-True -Condition ($tmpl -notmatch '(?m)^XDISPLAY_AI_STRICT_VISION_') -Message 'Strict vision runs on the client-configured upstream since s111 (30-383); the seed must not carry XDISPLAY_AI_STRICT_VISION_*.'
 Assert-True -Condition ((Get-RetiredBackendEnvKeys) -contains 'XDISPLAY_AI_BROWSER_SOLVER_PAGE_HTML_PROMPT_VERSION') -Message 'PAGE_HTML override must be retired (v19 is not a valid s70 value).'
 $truncatedProblems = @(Get-PromptVersionTableStartupProblems -EffectiveTable (Get-S63fRejectedTruncatedPromptVersionPins) -DefaultTable (Get-S63fSettingsDefaultPromptVersionTable))

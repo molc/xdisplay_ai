@@ -46,6 +46,13 @@ while ((Get-Date) -lt $deadline) {
         $assistant = Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/api/v1/assistant/health" -TimeoutSec $requestTimeout
         $healthzStatus = [int]$healthz.StatusCode
         $assistantStatus = [int]$assistant.StatusCode
+        $projectGeneration = ''
+        if ($healthzStatus -eq 200 -and $assistantStatus -eq 200) {
+            $projectGeneration = Get-ProjectGenerationState -Health ($assistant.Content | ConvertFrom-Json)
+            if ($projectGeneration -eq 'missing') {
+                throw '本机后端没有发布整工程能力（出不了页计划），而识图服务正常；请检查草稿存档目录能否写入。'
+            }
+        }
         if ($healthzStatus -eq 200 -and $assistantStatus -eq 200 -and (Test-NativeRuntimeMode)) {
             $nativeFacts = Get-NativeBackendOriginFacts -RequiredPort $requiredPort
             $nativeOrigin = Test-NativeBackendOrigin `
@@ -61,6 +68,7 @@ while ((Get-Date) -lt $deadline) {
                 baseUrl = $baseUrl
                 healthz = $healthzStatus
                 assistantApi = $assistantStatus
+                projectGeneration = $projectGeneration
                 origin = 'local'
                 runtime = 'native'
                 status = 'ok'
@@ -88,6 +96,7 @@ while ((Get-Date) -lt $deadline) {
                 baseUrl = $baseUrl
                 healthz = $healthzStatus
                 assistantApi = $assistantStatus
+                projectGeneration = $projectGeneration
                 origin = 'local'
                 status = 'ok'
             } | ConvertTo-Json

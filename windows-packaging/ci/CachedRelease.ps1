@@ -854,6 +854,10 @@ function Assert-ExistingBackendInputs {
         throw "Backend SOURCE_REVISION '$revision' is not the author-approved s63f tip $requiredPrefix (tag prod/s63f). HEAD and stale snapshots are rejected."
     }
 
+    if (Test-BackendSourceHasAssemblySwitch -BackendSourceDir (Split-Path -Parent $revisionFile)) {
+        throw "Backend $revision still has the assembly switch (default off) and this package no longer sets it: page plans would be off. Pin a backend without strict_design_assembly_binding_enabled."
+    }
+
     $tagFile = Get-InputsRelativePath -Root $InputsRoot -RelativePath 'backend/source/SOURCE_TAG.txt'
     if (-not (Test-Path -LiteralPath $tagFile -PathType Leaf)) {
         throw 's63f backend source snapshot is missing SOURCE_TAG.txt (expected prod/s63f).'

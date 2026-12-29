@@ -71,6 +71,8 @@ def snapshot_members(backend, client, rev, client_ref):
 
 def cmd_make(a):
     full, members = snapshot_members(a.backend, a.client, a.rev, a.client_ref)
+    if b'strict_design_assembly_binding_enabled' in members['app/config.py']:
+        sys.exit(f'{full[:10]} still has the assembly switch (default off); the package no longer sets it, so page plans would be off')
     out = pathlib.Path(a.out)
     now = time.time()
     if out.suffix == '.zip':
