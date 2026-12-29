@@ -4,11 +4,11 @@
   "backend": {
     "repo": "https://github.com/molc/ai_orchestration",
     "branch": "codex/page-engineering-redesign",
-    "requiredRevisionPrefix": "b72415829",
-    "requiredRevisionFull": "b724158297623547f9dd6dc312bb74f85333ac5e",
-    "requiredTag": "prod/s144-hf1",
+    "requiredRevisionPrefix": "5cddcac2f",
+    "requiredRevisionFull": "5cddcac2f551a5676e791e52d2fd5ec0196b9afd",
+    "requiredTag": "5cddcac2f",
     "sourceArchiveSha256": "8906618EC0FE86ECE70D61AAFD011B6F5D20E8AA5EB838ABAFA9146D5A63B7CF",
-    "appTree": "prod/s144-hf1 b72415829 (previous pin d9b154346 d9b154346); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
+    "appTree": "5cddcac2f 5cddcac2f (previous pin prod/s144-hf1 b72415829); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
     "noDataMigrations": true,
     "migrations": [
       "0001_init.sql",
@@ -61,7 +61,7 @@
       "docker/strict-ocr"
     ],
     "companionTags": [
-      "orches/orchestration-app:s144-b72415829",
+      "orches/orchestration-app:s144-5cddcac2f",
       "orches/orchestration-app:latest"
     ],
     "embeddingPgRedis": "unproven for s63f until inspect of Dockerfile.embedding + scripts/embedding_http_service.py / compose image ids; historical tars in offline-inputs.0.1.4.json are not proof",
@@ -85,12 +85,12 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 878211918,
-    "sha256": "583A84A92109E7780E2F9DC8077B5A9853C3ED132E7C1F2C0514EBD504E47F60",
+    "bytes": 878468075,
+    "sha256": "78EE866213F15354BD06746877B0DA68FACCD144C857B147440370971BC2F15B",
     "builderPath": "T:\\work\\clientS127-compiled",
-    "gitTip": "3c576707",
-    "note": "client/s144 3c576707: S144 pairing (P1 edit-source deb523a6, c-742, c-727, c-726, c-725, c-724, c-716)",
-    "gitBranch": "codex/int-6001"
+    "gitTip": "a1479c4e",
+    "note": "S145 candidate client: c-780 (restored lookup groups) + c-786 (image catalog trust after a rollback)",
+    "gitBranch": "int/s145-client"
   },
   "converter": {
     "displayName": "Converter.exe",
@@ -99,7 +99,7 @@
     "builderPath": "P:\\converter-fix-10b7\\bin",
     "note": "c-181 converter white-window lineage retained as Word-fix superset; not c180 mail bytes."
   },
-  "promptPins": "sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.27,write_action_declarer:v1.11,nav_declarer:v1.6,engineering_setting_declarer:v1.1,write_action_declarer_link:v1.11,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.19,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.15,project_data_reader:v12,project_designer:v27,project_design_review:v1,project_design_patch:v7,project_design_audit:v4,turn_reader:v1.50,behavior_reader:v1.1,strict_designation_reader:v1.1,attachment_reader:v1.2,page_edit_reader:v1.4,edit_part_reader:v1.0,panel_item:v1.2,display_pairing_reader:v1.4,screen_reader:v1.0,source_claims:v1.0,project_key_names:v1,merge_group_reader:v1.0,project_first_sheet:v1,project_drawn_pictures:v4,drawn_places:v3",
+  "promptPins": "sketch_interpreter:v4.0,sketch_layout_auditor:v1.0,intent_extractor:v2.27,write_action_declarer:v1.11,nav_declarer:v1.6,engineering_setting_declarer:v1.1,write_action_declarer_link:v1.11,page_set_skeleton_declarer:v1.5,placement_declarer:v1.0,read_display_declarer:v1.19,point_table_column_annotator:v1.1,repeated_series_declarer:v1.2,style_token_declarer:v1.2,strict_region_reader:v1.0,navigation_target_grouping_judge:v1.0,project_reader:v1.15,project_data_reader:v12,project_designer:v27,project_design_review:v1,project_design_patch:v7,project_design_audit:v4,turn_reader:v1.52,behavior_reader:v1.1,strict_designation_reader:v1.1,attachment_reader:v1.2,page_edit_reader:v1.4,edit_part_reader:v1.0,panel_item:v1.2,display_pairing_reader:v1.4,screen_reader:v1.0,source_claims:v1.0,project_key_names:v1,merge_group_reader:v1.0,project_first_sheet:v1,project_drawn_pictures:v4,drawn_places:v4,drawn_wording_reader:v1.0,drawn_lines_reader:v1.0",
   "authorAgentPromptPins": "intent_extractor:v2.24,read_display_declarer:v1.15,write_action_declarer:v1.10,write_action_declarer_link:v1.10,sketch_interpreter:v4.0",
   "browserSolverPageHtmlPromptVersion": "v28",
   "browserSolverEngineeringStylesheetContractVersion": "v7",
