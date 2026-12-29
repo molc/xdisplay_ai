@@ -17,7 +17,9 @@ X type 8 key Return sleep 1 click 685 239 type "$NAME" sleep 1 click 1080 517 sl
 X click 322 21 sleep 1 shot 05-tools-menu click 333 107 sleep 3 shot 06-item8-image-library click 470 167 sleep 3 shot 07-item8-system-gallery click 1164 58 sleep 1
 X click 322 21 sleep 1 click 345 427 sleep 6 shot 08-item12-lua-editor click 1408 100 sleep 2
 X click 442 21 sleep 1 shot 09-about-menu click 447 67 sleep 3 shot 10-item14-about-qr click 996 222 sleep 1
-X click 442 21 sleep 1 click 447 107 sleep 10 shot 11-item13-help-pdf click 1580 20 sleep 3
+X click 442 21 sleep 1 click 447 107 sleep 10 shot 11-item13-help-pdf key Escape sleep 2
+# Escape closes Windows' "open with" list. The old click on (1580,20) closed the client instead, so items 15, 16 and the
+# minimize shot were pictures of the start page from r48 back (found 2026-12-29).
 X click 1419 85 sleep 6 shot 12-item15-ai-workspace move 1548 146 sleep 2 shot 13-item16-tooltip-config move 1578 146 sleep 2 shot 14-item16-tooltip-overview click 1419 85 sleep 2
 X key ctrl+s sleep 4 shot 15-after-save
 for i in $(seq 1 30); do [ -s "$SHARE/word-$RUN-save.txt" ] && break; sleep 2; done
