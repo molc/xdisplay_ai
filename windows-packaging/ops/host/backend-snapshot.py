@@ -15,7 +15,7 @@ import argparse, ast, hashlib, io, json, os, pathlib, re, subprocess, sys, tarfi
 
 PACKAGING = pathlib.Path(__file__).resolve().parents[2]
 HOME = pathlib.Path.home()
-DEFAULT_BACKEND = HOME / 'Documents/tricolor_work/ai-orchestration-page-engineering-unified'
+DEFAULT_BACKEND = HOME / 'Documents/tricolor_work/ai_orchestration'
 DEFAULT_CLIENT = HOME / 'Documents/tricolor_work/xdisplay'
 SHIPPED_DIRS = ['app', 'config', 'data', 'db', 'docker', 'scripts']
 SHIPPED_ROOT_FILES = ['.dockerignore', '.env.example', '.env.orches.example', '.gitmodules', 'docker-compose.local.yml',

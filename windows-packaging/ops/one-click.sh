@@ -86,7 +86,7 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile -NonInter
 
 cmd_backend(){ # backend <rev>: new backend source on the builder + pins; then review `git diff`, commit, ops/one-click.sh package rN
   local REV="$1" SNAP ROOT TAG; [ -n "$REV" ] || { echo "usage: backend <rev>"; exit 2; }
-  TAG=$(git -C ~/Documents/tricolor_work/ai-orchestration-page-engineering-unified tag --points-at "$REV" | grep '^prod/' | tail -1 || true); TAG=${TAG:-$REV}   # a pkg/ fix branch has no prod/ tag: pipefail must not end the run silently
+  TAG=$(git -C ~/Documents/tricolor_work/ai_orchestration tag --points-at "$REV" | grep '^prod/' | tail -1 || true); TAG=${TAG:-$REV}   # a pkg/ fix branch has no prod/ tag: pipefail must not end the run silently
   SNAP=$(mktemp -d)/backend-source.tar.gz; python3 -I ops/host/backend-snapshot.py make --rev "$REV" --out "$SNAP" || exit 1
   sync_ops; ROOT=$(overlay_root); [ -n "$ROOT" ] || { echo "no overlay server on 18049"; exit 2; }
   scp -q "$SNAP" "$HOST:$ROOT/backend-source.tar.gz"
