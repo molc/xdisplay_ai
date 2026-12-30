@@ -4,11 +4,11 @@
   "backend": {
     "repo": "https://github.com/molc/ai_orchestration",
     "branch": "codex/page-engineering-redesign",
-    "requiredRevisionPrefix": "90fd2016c",
-    "requiredRevisionFull": "90fd2016c399c806e4561859a5a44f148fa53b20",
-    "requiredTag": "90fd2016c",
+    "requiredRevisionPrefix": "4784f9360",
+    "requiredRevisionFull": "4784f9360fa277bf828dce870a8bca52d63b6ebf",
+    "requiredTag": "4784f9360",
     "sourceArchiveSha256": "8906618EC0FE86ECE70D61AAFD011B6F5D20E8AA5EB838ABAFA9146D5A63B7CF",
-    "appTree": "90fd2016c 90fd2016c (previous pin 12b6988d4 12b6988d4); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
+    "appTree": "4784f9360 4784f9360 (previous pin 90fd2016c 90fd2016c); snapshot = ops/host/backend-snapshot.py make: app config data db docker scripts + root build files, fonts from the client res/, SOURCE_*.txt",
     "noDataMigrations": true,
     "migrations": [
       "0001_init.sql",
@@ -61,7 +61,7 @@
       "docker/strict-ocr"
     ],
     "companionTags": [
-      "orches/orchestration-app:s144-90fd2016c",
+      "orches/orchestration-app:s144-4784f9360",
       "orches/orchestration-app:latest"
     ],
     "embeddingPgRedis": "unproven for s63f until inspect of Dockerfile.embedding + scripts/embedding_http_service.py / compose image ids; historical tars in offline-inputs.0.1.4.json are not proof",
@@ -85,12 +85,12 @@
     "authorClientCard": "s69 testcard / s70 mail: new package 2026-11-23-s70-579d3509",
     "authorClientSha1Prefix": "a1690e359e3be5df",
     "displayName": "Xdisplay.exe",
-    "bytes": 882409795,
-    "sha256": "47C391EA4133EEBE03859D7957438E83FD83BE92ED27DC951AAA093150638CD5",
+    "bytes": 896594385,
+    "sha256": "6BE18FB28D2C03D3DDACBB9E767B91632BD31F5C203720C70291E4B95E579C66",
     "builderPath": "T:\\work\\clientS127-compiled",
-    "gitTip": "66fc1ae4",
-    "note": "S146 candidate client: floating AI window as its own window (c-787, c-790, c-791), preview notice and restore prompt (c-788, c-789)",
-    "gitBranch": "int/s146-client"
+    "gitTip": "9735c820",
+    "note": "S146-hf1 client: 66fc1ae4 + c-795 c-801 c-802 c-804 c-805; save gate 8 passed 0 failed",
+    "gitBranch": "hf/s146-client-hf1"
   },
   "converter": {
     "displayName": "Converter.exe",
